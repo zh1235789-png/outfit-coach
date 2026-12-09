@@ -163,3 +163,11 @@ test('気温の条件：ドライEXのTは最高20℃未満の日は出ない、
   assert.ok(hot.some(dry));
   assert.equal(app.fitsTemp({ minHigh: 20 }, null), true);
 });
+
+test('肌着と中の服の色：同じ系統は-2、黒×黒は-1、明るさの差がある組み合わせは+0.5', () => {
+  const g = id => W.items.find(x => x.id === id);
+  const sc = (b, m) => app.scoreOutfit(W, { base: g(b), mid: g(m), outer: null, bottom: g('pants-uniqlo-brown'), shoes: g('nb996-gtx-gray') }, { wx: null, mode: 'holiday', log: [], washed: {}, date: D }).why;
+  assert.ok(sc('henley-hanes-gray', 'knit-uq-milano-gray').some(w => /同じ色（グレー）/.test(w[0]) && w[1] === -2));
+  assert.ok(sc('tee-uniqlo-black', 'knit-muji-black').some(w => /肌着も中の服も黒/.test(w[0]) && w[1] === -1));
+  assert.ok(sc('cutsew-labo-navy', 'knit-uq-milano-gray').some(w => /襟元に紺がのぞく/.test(w[0]) && w[1] === 0.5));
+});

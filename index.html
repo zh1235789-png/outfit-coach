@@ -139,7 +139,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
   <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
 </nav>
 <script>
-const APP_VERSION = '2026-12-09.8';
+const APP_VERSION = '2026-12-09.9';
 const KEY = 'outfit.v1';
 const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
 const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
@@ -274,6 +274,12 @@ function scoreOutfit(W, o, ctx){
   for (const c of tops) {
     const p = pairScore(W, c, o.bottom.color);
     if (p && p.score) add(p.score, c + '×' + family(o.bottom.color));
+  }
+  // 肌着と中の服：襟元・裾にのぞく肌着は差し色。同じ色の系統だと重ね着が消える（2026-12-09 本人と決めた）
+  if (o.base && o.mid) {
+    const fb = family(o.base.color), fm = family(o.mid.color);
+    if (fb === fm) { if (fb === '黒') add(-1, '肌着も中の服も黒'); else add(-2, '肌着と中の服が同じ色（' + fm + '）'); }
+    else if (Math.abs(L(o.base.color) - L(o.mid.color)) >= 2) add(0.5, '襟元に' + o.base.color + 'がのぞく');
   }
   if (o.outer && family(o.outer.color) === family(o.shoes.color)) add(1, '上着と靴の色をそろえる');
   const nColors = new Set(visible.map(x => family(x.color))).size;
