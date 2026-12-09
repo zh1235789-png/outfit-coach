@@ -18,7 +18,7 @@ const cut = src.indexOf('// ================= 保存');
 if (cut < 0) throw new Error('index.html のルール部分が見つかりません');
 const ctx = { console };
 vm.createContext(ctx);
-vm.runInContext(src.slice(0, cut) + '\n;globalThis.__api = { summarizeWeather, outHours, suggest, rainExcluded, outfitLines, ymd, defaultMode, MODES };', ctx);
+vm.runInContext(src.slice(0, cut) + '\n;globalThis.__api = { summarizeWeather, outHours, suggest, applyFirsts, rainExcluded, outfitLines, ymd, defaultMode, MODES };', ctx);
 const A = ctx.__api;
 
 const W = JSON.parse(readFileSync(join(here, '..', 'wardrobe.json'), 'utf8'));
@@ -38,6 +38,7 @@ if (!res.ok) { console.error('天気を取れませんでした: HTTP ' + res.st
 const hourly = (await res.json()).hourly;
 const wx = A.summarizeWeather(hourly, date, A.outHours(date, drink));
 if (!wx) { console.error('その日の予報がありません: ' + date); process.exit(1); }
+A.applyFirsts(W, state.firsts);   // アプリで切り替えた一軍（まだノートに書き戻していない分）
 const sugs = A.suggest(W, { wx, mode, log: state.log.filter(e => e.date !== date), washed: state.washed || {}, washedAt: state.washedAt || {}, date });
 const worn = state.log.find(e => e.date === date);
 console.log(JSON.stringify({

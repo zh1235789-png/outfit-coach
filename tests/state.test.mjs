@@ -81,3 +81,18 @@ test('days・deleted が壊れたJSONを取り込んでも用途の切り替え�
   assert.equal(app.mergeRemote({ app: 'outfit-coach', log: [], washed: {}, days: [], washedAt: 'x' }), true);
   assert.doesNotThrow(() => app.setDayPref('2026-12-10', { drink: true }));
 });
+
+test('一軍の切り替え：書き出しより新しい分だけ効き、同期はあとで押した方', () => {
+  const app = assertLoads({ today: T });
+  const W = { exportedAt: 1000, items: [{ id: 'a', first: false }, { id: 'b', first: true }] };
+  app.applyFirsts(W, { a: { v: true, at: 2000 }, b: { v: false, at: 500 } });
+  assert.equal(W.items[0].first, true);   // 書き出し後に付けた → 効く
+  assert.equal(W.items[1].first, true);   // 書き出し前の切り替え → ノートが正
+  app.applyFirsts(W, {});
+  assert.equal(W.items[0].first, false);  // 切り替えが消えれば元に戻る
+  // マージ
+  app.$('S.firsts = { a: { v: true, at: 300 }, c: { v: false, at: 50 } }');
+  app.mergeRemote({ app: 'outfit-coach', log: [], washed: {}, firsts: { a: { v: false, at: 200 }, c: { v: true, at: 90 }, d: { v: true, at: 10 } } });
+  assert.deepEqual(norm(app.$('S.firsts')), { a: { v: true, at: 300 }, c: { v: true, at: 90 }, d: { v: true, at: 10 } });
+  assert.ok(app.$('JSON.stringify(syncDoc())').includes('"firsts"'));
+});
