@@ -54,7 +54,7 @@ test('洗った日は後で押した方が残る', () => {
 
 test('朝に洗ってからその日に着た分は数える', () => {
   const app = assertLoads({ today: T });
-  const item = { id: 'a', wash: 1 };
+  const item = { id: 'a', wash: 1, cat: 'mid' };
   app.markWashed('a', '2026-12-09');
   const at = app.$('S.washedAt.a');
   const before = [{ date: '2026-12-09', items: ['a'], updated: at - 1000 }];

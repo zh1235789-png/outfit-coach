@@ -130,7 +130,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
   <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
 </nav>
 <script>
-const APP_VERSION = '2026-12-09.4';
+const APP_VERSION = '2026-12-09.5';
 const KEY = 'outfit.v1';
 const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
 const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
@@ -212,8 +212,10 @@ function wearsSinceWash(id, log, washed, washedAt){
   }
   return n;
 }
+// 肌着（インナー）は着るたびに洗う前提なので、回数を数えず洗濯待ちにもしない（2026-12-09 本人）
+function tracksWash(item){ return !!item && !!item.wash && item.cat !== 'base'; }
 function isDirty(item, log, washed, washedAt){
-  return !!item.wash && wearsSinceWash(item.id, log, washed, washedAt) >= item.wash;
+  return tracksWash(item) && wearsSinceWash(item.id, log, washed, washedAt) >= item.wash;
 }
 
 function pairScore(W, a, b){
@@ -606,7 +608,7 @@ function renderLog(){
 
 function renderWash(){
   if (!W) return '<div class="empty">' + esc(wErr || '服のデータを読み込み中…') + '</div>';
-  const items = W.items.filter(x => x.wash);
+  const items = W.items.filter(tracksWash);
   const dirty = items.filter(x => isDirty(x, S.log, S.washed, S.washedAt));
   let h = '';
   if (dirty.length) {

@@ -76,11 +76,15 @@ test('昨日着た服・洗濯待ちの服は点が下がる', () => {
   const log = [{ date: '2026-12-08', items: first.ids }];
   const next = top(Object.assign({ log }, ctx));
   assert.notDeepEqual(ids(next), ids(first));
-  // 洗う目安1回の肌着は1回着たら洗濯待ち
+  // パンツは洗う目安の回数を着たら洗濯待ち。肌着は回数を数えない
+  const pants = W.items.find(x => x.id === 'pants-uniqlo-brown'); // 目安3回
+  const worn3 = ['2026-12-01', '2026-12-02', '2026-12-03'].map(date => ({ date, items: [pants.id] }));
+  assert.equal(app.isDirty(pants, worn3.slice(0, 2), {}), false);
+  assert.equal(app.isDirty(pants, worn3, {}), true);
+  assert.equal(app.isDirty(pants, worn3, { [pants.id]: '2026-12-03' }), false);
+  assert.equal(app.wearsSinceWash(pants.id, worn3, { [pants.id]: '2026-12-01' }), 2);
   const base = first.o.base;
-  assert.equal(app.isDirty(base, [{ date: '2026-12-01', items: [base.id] }], {}), true);
-  assert.equal(app.isDirty(base, [{ date: '2026-12-01', items: [base.id] }], { [base.id]: '2026-12-01' }), false);
-  assert.equal(app.wearsSinceWash(base.id, [{ date: '2026-12-01', items: [base.id] }, { date: '2026-12-03', items: [base.id] }], { [base.id]: '2026-12-02' }), 1);
+  assert.equal(app.isDirty(base, [{ date: '2026-12-01', items: [base.id] }, { date: '2026-12-02', items: [base.id] }], {}), false);
 });
 
 test('色の相性：紺×茶は加点、紺×インディゴは減点', () => {
@@ -129,4 +133,13 @@ test('用途の向き：仕事向きの服は仕事の日だけ加点', () => {
   const h = app.scoreOutfit(W, o, Object.assign({ mode: 'holiday' }, base));
   assert.ok(w.why.some(x => /仕事向き/.test(x[0]) && x[1] === 1));
   assert.ok(!h.why.some(x => /向き/.test(x[0])));
+});
+
+test('肌着は洗濯タブに出さず、何回着ても洗濯待ちにならない（昨日着た分の減点は残る）', () => {
+  for (const x of W.items) assert.equal(app.tracksWash(x), x.cat !== 'base' && !!x.wash, x.id);
+  const first = top({ wx: wx(() => 10) });
+  const log = [{ date: '2026-12-08', items: first.ids }];
+  const again = app.scoreOutfit(W, first.o, { wx: wx(() => 10), mode: 'work', log, washed: {}, date: D });
+  assert.ok(!again.dirty.includes(first.o.base.id));
+  assert.ok(again.why.some(w => w[0] === first.o.base.name + 'は昨日も'));
 });
