@@ -118,3 +118,15 @@ test('最初の3案は点差が3点以内ならパンツを変える', () => {
   assert.ok(new Set(b).size >= 2, b.join());
   assert.equal(all.length, new Set(all.map(r => r.ids.join())).size);
 });
+
+test('用途の向き：仕事向きの服は仕事の日だけ加点', () => {
+  const get = id => W.items.find(x => x.id === id);
+  const t = get('tee-uq-dryex-black');
+  assert.deepEqual(norm(t.for), ['work']);
+  const o = { base: t, mid: null, outer: null, bottom: get('pants-uniqlo-brown'), shoes: get('nb996-gtx-gray') };
+  const base = { wx: null, log: [], washed: {}, date: D };
+  const w = app.scoreOutfit(W, o, Object.assign({ mode: 'work' }, base));
+  const h = app.scoreOutfit(W, o, Object.assign({ mode: 'holiday' }, base));
+  assert.ok(w.why.some(x => /仕事向き/.test(x[0]) && x[1] === 1));
+  assert.ok(!h.why.some(x => /向き/.test(x[0])));
+});

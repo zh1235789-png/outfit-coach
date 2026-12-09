@@ -397,6 +397,34 @@
    "dress": 2,
    "wash": 3,
    "first": false
+  },
+  {
+   "id": "tee-uq-dryex-black",
+   "name": "ユニクロ ドライEX T 黒",
+   "cat": "base",
+   "color": "黒",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false,
+   "for": [
+    "work"
+   ]
+  },
+  {
+   "id": "tee-uq-dryex-white",
+   "name": "ユニクロ ドライEX T 白",
+   "cat": "base",
+   "color": "白",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false,
+   "for": [
+    "work"
+   ]
   }
  ],
  "light": {
