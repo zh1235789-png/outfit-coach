@@ -86,6 +86,12 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
 .why span.p{color:var(--ok);background:var(--ok-bg);border-color:transparent}
 .why span.m{color:var(--danger);background:var(--danger-bg);border-color:transparent}
 .worn{border:2px solid var(--accent)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:var(--hh,76px);padding-top:8px;margin-top:-8px;background:var(--bg);z-index:5}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:13px;color:var(--sub);font-weight:600}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){.chip.sel{color:#062a26}}
+.tagf{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
 /* 一覧 */
 .lrow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:6px}
 .lrow .nm{flex:1;min-width:0;font-size:14.5px;font-weight:600}
@@ -125,12 +131,13 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
 <div id="toast"></div>
 <nav class="tabbar">
   <button data-tab="today" class="tab-btn"><span class="ic">👕</span>コーデ</button>
+  <button data-tab="closet" class="tab-btn"><span class="ic">👚</span>服</button>
   <button data-tab="log" class="tab-btn"><span class="ic">🗓</span>記録</button>
   <button data-tab="wash" class="tab-btn"><span class="ic">🧺</span>洗濯<span class="badge" id="washBadge" style="display:none"></span></button>
   <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
 </nav>
 <script>
-const APP_VERSION = '2026-12-09.5';
+const APP_VERSION = '2026-12-09.6';
 const KEY = 'outfit.v1';
 const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
 const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
@@ -520,7 +527,7 @@ async function fetchWeather(){
 }
 
 // ================= 画面 =================
-const UI = { tab: 'today', day: 0, page: 0 };
+const UI = { tab: 'today', day: 0, page: 0, cat: 'all' };
 let SHEET = null;       // { mode: 'pick', date, sel:Set }
 let SUGS = [];
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -624,6 +631,38 @@ function renderWash(){
   return h;
 }
 
+// 服タブ：種類ごとに切り替え。一軍→色の明るい順→名前の順
+const CLOSET_CATS = ['base', 'mid', 'outer', 'bottom', 'shoes'];
+function closetGroups(items, cat){
+  const L = c => (W && W.light && W.light[c]) || 2;
+  const cats = cat === 'all' ? CLOSET_CATS : [cat];
+  return cats.map(c => ({ cat: c, items: (items || []).filter(x => x.cat === c)
+    .sort((a, b) => (b.first ? 1 : 0) - (a.first ? 1 : 0) || L(a.color) - L(b.color) || String(a.name).localeCompare(String(b.name), 'ja')) }))
+    .filter(g => g.items.length);
+}
+function closetMeta(x){
+  const t = [];
+  if (x.warmth) t.push('暖かさ' + x.warmth);
+  t.push('きれいめ' + '●'.repeat(x.dress) + '○'.repeat(Math.max(0, 3 - x.dress)));
+  if (x.rain === 'ng') t.push('☔×'); else if (x.rain === 'meh') t.push('☔△');
+  if (Array.isArray(x.for)) t.push(x.for.map(m => MODES[m] || m).join('・') + '向き');
+  return t.join('　');
+}
+function renderCloset(){
+  if (!W) return '<div class="empty">' + esc(wErr || '服のデータを読み込み中…') + '</div>';
+  const cnt = c => W.items.filter(x => c === 'all' || x.cat === c).length;
+  let h = '<div class="chips">' + ['all'].concat(CLOSET_CATS).map(c => '<button class="chip' + (UI.cat === c ? ' sel' : '') + '" data-act="cat" data-v="' + c + '">' + (c === 'all' ? 'すべて' : CAT_LABEL[c]) + ' ' + cnt(c) + '</button>').join('') + '</div>';
+  for (const g of closetGroups(W.items, UI.cat)) {
+    h += '<div class="grp-h"><span>' + CAT_LABEL[g.cat] + '</span><span>' + g.items.length + '点</span></div><div class="card" style="padding:4px 12px">';
+    for (const x of g.items) {
+      h += '<div class="it"><span class="dot" style="background:' + colorHex(x.color) + '"></span><span class="nm">' + esc(x.name)
+        + (x.first ? ' <span class="tagf">一軍</span>' : '') + '<br><span class="cl">' + esc(x.color) + '　' + esc(closetMeta(x)) + '</span></span></div>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
+
 function renderSettings(){
   let h = '';
   if (SY.token) h += '<div class="card"><h2>☁️ 同期（GitHubの非公開Gist）</h2><div class="sub" id="syncStatus" style="margin-bottom:10px;' + (SY.state === 'err' ? 'color:var(--danger)' : '') + '">' + esc(syncText()) + '</div>'
@@ -632,9 +671,7 @@ function renderSettings(){
   else h += '<div class="card"><h2>☁️ 同期（GitHubの非公開Gist）</h2><div class="sub" style="margin-bottom:10px">着た記録・洗った日を自分の非公開Gistに保存し、ほかの端末とデイリーホームの提案に使います。筋トレAIコーチや食材とレシピで使っているトークン（ghp_…）をそのまま貼れます。</div>'
     + '<div style="margin-bottom:10px"><input id="syncToken" type="password" autocomplete="off" placeholder="ghp_…" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px"></div>'
     + '<button class="btn btn-primary" data-act="sync-on">接続</button><div class="sub" style="margin-top:10px">トークンはこの端末の中にだけ保存され、GitHub以外には送られません。</div></div>';
-  const n = W ? W.items.length : 0;
-  h += '<div class="card"><h2>👕 服の一覧（' + n + '点）</h2><div class="sub">服・色の点数は Obsidian の「一軍の服」ノートの「コーデ用の点数」節が元です。服を足したいときは Claude に伝えてください（ノートに足してアプリへ書き出します）。</div>'
-    + (W ? '<div style="margin-top:8px">' + W.items.map(x => itemRow(x, '<span class="cl">暖' + (x.warmth || '–') + (x.first ? '・一軍' : '') + '</span>')).join('') + '</div>' : '') + '</div>';
+  h += '<div class="card"><h2>👚 服のデータ</h2><div class="sub">服・色の点数は Obsidian の「一軍の服」ノートの「コーデ用の点数」節が元です。服を足したいときは Claude に伝えてください（ノートに足してアプリへ書き出します）。一覧は下の「服」タブで見られます。</div></div>';
   h += '<div class="card"><h2>💾 バックアップ</h2><button class="btn btn-secondary" data-act="copy-json">記録をJSONでコピー</button>'
     + '<textarea id="importText" placeholder="ここにJSONを貼り付け" style="margin-top:10px"></textarea><button class="btn btn-ghost" style="margin-top:8px" data-act="import-text">貼り付けたJSONで置き換える</button></div>';
   h += '<div class="ver">今日の服 v' + APP_VERSION + '</div>';
@@ -656,13 +693,16 @@ function renderSheet(){
   el.innerHTML = h; el.className = 'on';
 }
 
-const TITLES = { today: '👕 今日の服', log: '🗓 着た記録', wash: '🧺 洗濯', settings: '⚙️ 設定' };
+const TITLES = { today: '👕 今日の服', closet: '👚 服', log: '🗓 着た記録', wash: '🧺 洗濯', settings: '⚙️ 設定' };
 function render(){
   document.getElementById('hTitle').textContent = TITLES[UI.tab];
   const d = new Date();
   document.getElementById('hSub').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）' + (SY.token ? '　' + syncText() : '');
   const m = document.getElementById('main');
-  m.innerHTML = UI.tab === 'today' ? renderToday() : UI.tab === 'log' ? renderLog() : UI.tab === 'wash' ? renderWash() : renderSettings();
+  // 服タブの切り替えボタンをヘッダーのすぐ下に固定するため、ヘッダーの高さを渡す
+  const hd = document.querySelector('header');
+  if (hd && hd.offsetHeight && document.documentElement.style.setProperty) document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px');
+  m.innerHTML = UI.tab === 'today' ? renderToday() : UI.tab === 'closet' ? renderCloset() : UI.tab === 'log' ? renderLog() : UI.tab === 'wash' ? renderWash() : renderSettings();
   for (const b of document.querySelectorAll('.tab-btn')) b.classList.toggle('sel', b.dataset.tab === UI.tab);
   const nd = dirtyItems().length, bd = document.getElementById('washBadge');
   if (bd && bd.style) { bd.style.display = nd ? '' : 'none'; bd.textContent = nd; }
@@ -691,6 +731,7 @@ function onClick(e){
   const date = targetDate();
   switch (b.dataset.act) {
     case 'day': UI.day = +b.dataset.v; UI.page = 0; render(); break;
+    case 'cat': UI.cat = b.dataset.v; render(); window.scrollTo(0, 0); break;
     case 'mode': setDayPref(date, { mode: b.dataset.v }); UI.page = 0; render(); break;
     case 'drink': setDayPref(date, { drink: !dayPref(date).drink }); UI.page = 0; render(); break;
     case 'more': UI.page = (UI.page + 1) * 3 >= Math.min(SUGS.length, 15) ? 0 : UI.page + 1; render(); window.scrollTo(0, 0); break;

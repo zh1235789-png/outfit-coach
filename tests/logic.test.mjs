@@ -143,3 +143,14 @@ test('肌着は洗濯タブに出さず、何回着ても洗濯待ちになら�
   assert.ok(!again.dirty.includes(first.o.base.id));
   assert.ok(again.why.some(w => w[0] === first.o.base.name + 'は昨日も'));
 });
+
+test('服タブ：種類ごとに分け、一軍を先に並べる', () => {
+  const all = app.closetGroups(W.items, 'all');
+  assert.deepEqual(norm(all.map(g => g.cat)), ['base', 'mid', 'outer', 'bottom', 'shoes']);
+  assert.equal(all.reduce((t, g) => t + g.items.length, 0), W.items.length);
+  const bottoms = app.closetGroups(W.items, 'bottom');
+  assert.equal(bottoms.length, 1);
+  const firstFlags = bottoms[0].items.map(x => !!x.first);
+  assert.equal(firstFlags.indexOf(false) === -1 || firstFlags.slice(firstFlags.indexOf(false)).every(f => !f), true);
+  assert.match(app.closetMeta(W.items.find(x => x.id === 'tee-uq-dryex-black')), /仕事向き/);
+});
