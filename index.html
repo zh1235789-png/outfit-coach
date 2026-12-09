@@ -139,7 +139,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
   <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
 </nav>
 <script>
-const APP_VERSION = '2026-12-09.10';
+const APP_VERSION = '2026-12-09.11';
 const KEY = 'outfit.v1';
 const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
 const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
@@ -151,7 +151,7 @@ const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（�
 const LAT = 35.70, LON = 139.76;     // 東京（文京区あたり）
 const CAT_LABEL = { base: '肌着', mid: '中', outer: '外', bottom: 'パンツ', shoes: '靴' };
 const MODES = { work: '仕事', holiday: '休日', date: 'デート・食事' };
-const COLOR_HEX = { '黒': '#1c1c1e', '紺': '#1f2d50', 'インディゴ': '#2f3f73', 'チャコール': '#4b4f55', '茶': '#7a4f2e', 'グレー': '#9ca3af', 'ヘザーグレー': '#c2c2c2', 'ダークグレー': '#3f4348', 'ブルー': '#5b7fb0', 'ナチュラル': '#ece4d2', '白': '#ffffff', '生成り': '#efe6d2', 'エクリュ': '#efe6d2', 'ベージュ': '#d6c2a0', 'カーキ': '#7c7a4a', 'オリーブ': '#5b6236' };
+const COLOR_HEX = { '黒': '#1c1c1e', '紺': '#1f2d50', 'インディゴ': '#2f3f73', 'チャコール': '#4b4f55', '茶': '#7a4f2e', 'グレー': '#9ca3af', 'ヘザーグレー': '#c2c2c2', 'ダークグレー': '#3f4348', 'ブルー': '#5b7fb0', 'ナチュラル': '#ece4d2', '白': '#ffffff', '生成り': '#efe6d2', 'エクリュ': '#efe6d2', 'ベージュ': '#d6c2a0', 'カーキ': '#7c7a4a', 'オリーブ': '#5b6236', 'ライトグリーン': '#a9cfa0' };
 const colorHex = c => COLOR_HEX[c] || '#cccccc';
 // 色の系統（相性はこの系統で見る）
 const family = c => (c === 'ヘザーグレー' ? 'グレー' : c);
@@ -228,6 +228,13 @@ function isDirty(item, log, washed, washedAt){
 }
 
 function pairScore(W, a, b){
+  const memo = W && W._pairMemo, key = a + '|' + b;
+  if (memo && memo.has(key)) return memo.get(key);
+  const p = pairScore0(W, a, b);
+  if (memo) memo.set(key, p);
+  return p;
+}
+function pairScore0(W, a, b){
   const fa = family(a), fb = family(b);
   for (const p of (W.pairs || [])) {
     const pa = family(p.a), pb = family(p.b);
@@ -236,9 +243,16 @@ function pairScore(W, a, b){
   return null;
 }
 
+function prepScore(W, ctx){
+  const log = ctx.log || [], date = ctx.date;
+  const d1 = addDays(date, -1), d2 = addDays(date, -2);
+  const dirty = new Set(((W && W.items) || []).filter(x => isDirty(x, log, ctx.washed, ctx.washedAt)).map(x => x.id));
+  return { y1: log.find(e => e && e.date === d1), y2: log.find(e => e && e.date === d2), dirty };
+}
+
 // 1つのコーデの点数と理由
 function scoreOutfit(W, o, ctx){
-  const { wx, mode, log, washed, date } = ctx;
+  const { wx, mode } = ctx;
   const why = [];   // [文, 点]
   let s = 0;
   const add = (pts, text) => { s += pts; why.push([text, pts]); };
@@ -298,14 +312,15 @@ function scoreOutfit(W, o, ctx){
   if (firsts) s += 0.3 * firsts;
 
   // 最近着た・洗濯待ち
-  const y1 = (log || []).find(e => e && e.date === addDays(date, -1));
-  const y2 = (log || []).find(e => e && e.date === addDays(date, -2));
+  // suggest は数万通りを数えるので、昨日・おととい・洗濯待ちを先に1回だけ求めて ctx._pre で渡す
+  const pre = ctx._pre || prepScore(W, ctx);
+  const y1 = pre.y1, y2 = pre.y2;
   for (const x of pieces) {
     if (x.cat === 'shoes' || x.cat === 'outer') continue;
     if (y1 && y1.items.includes(x.id)) add(x.cat === 'bottom' ? -0.5 : -1, x.name + 'は昨日も');
     else if (y2 && y2.items.includes(x.id) && x.cat !== 'bottom') add(-0.5, x.name + 'はおととい');
   }
-  const dirty = pieces.filter(x => isDirty(x, log, washed, ctx.washedAt));
+  const dirty = pieces.filter(x => pre.dirty.has(x.id));
   for (const x of dirty) add(-3, x.name + 'は洗濯待ち');
 
   return { score: Math.round(s * 10) / 10, warmth, why, dirty: dirty.map(x => x.id) };
@@ -320,17 +335,21 @@ function suggest(W, ctx){
   const bases = by('base').filter(ok), mids = [null].concat(by('mid').filter(ok)), outers = [null].concat(by('outer').filter(ok));
   const bottoms = by('bottom').filter(ok), shoes = by('shoes').filter(ok);
   const all = [];
+  ctx = Object.assign({}, ctx, { _pre: prepScore(W, ctx) });
+  Object.defineProperty(W, '_pairMemo', { value: new Map(), configurable: true, enumerable: false, writable: true });
   for (const base of bases) for (const mid of mids) for (const outer of outers) for (const bottom of bottoms) for (const sh of shoes) {
     const o = { base, mid, outer, bottom, shoes: sh };
     const r = scoreOutfit(W, o, ctx);
-    all.push(Object.assign({ o, ids: [base, mid, outer, bottom, sh].filter(Boolean).map(x => x.id) }, r));
+    const ids = [base, mid, outer, bottom, sh].filter(Boolean).map(x => x.id);
+    all.push(Object.assign({ o, ids, key: ids.join() }, r));
   }
-  all.sort((a, b) => b.score - a.score || a.ids.join().localeCompare(b.ids.join()));
+  all.sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const seen = new Set(), out = [];
   for (const r of all) {
     const k = [r.o.base.id, r.o.mid && r.o.mid.id, r.o.outer && r.o.outer.id, r.o.bottom.id].join('|');
     if (seen.has(k)) continue;
     seen.add(k); out.push(r);
+    if (out.length >= 200) break;   // 画面に出すのは上位15案まで。並べ替えは上位だけで足りる（服が増えて数万通りになったため）
   }
   return diversify(out);
 }
@@ -572,7 +591,7 @@ async function fetchWeather(){
 // ================= 画面 =================
 const UI = { tab: 'today', day: 0, page: 0, cat: 'all' };
 let SHEET = null;       // { mode: 'pick', date, sel:Set }
-let SUGS = [];
+let SUGS = [], SUGS_KEY = '';
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function toast(msg){
   const t = document.getElementById('toast');
@@ -626,7 +645,10 @@ function renderToday(){
   }
 
   if (!W) { h += '<div class="card"><div class="sub">' + esc(wErr || '服のデータを読み込み中…') + '</div></div>'; return h; }
-  SUGS = suggest(W, { wx, mode: pref.mode, log: S.log.filter(e => e.date !== date), washed: S.washed, washedAt: S.washedAt, date });
+  const sctx = { wx, mode: pref.mode, log: S.log.filter(e => e.date !== date), washed: S.washed, washedAt: S.washedAt, date };
+  // 服が多いと数万通りを数えるので、入力が同じなら前の結果を使う（「次の3案」などで毎回数え直さない）
+  const skey = JSON.stringify([sctx, W.exportedAt, W.items.map(x => x.first ? 1 : 0).join('')]);
+  if (skey !== SUGS_KEY) { SUGS = suggest(W, sctx); SUGS_KEY = skey; }
   const per = 3, page = SUGS.slice(UI.page * per, UI.page * per + per);
   if (!page.length) { h += '<div class="empty">組み合わせがありません</div>'; return h; }
   page.forEach((r, i) => {

@@ -427,6 +427,335 @@
     "work"
    ],
    "minHigh": 20.0
+  },
+  {
+   "id": "sweat-rl-navy",
+   "name": "ラルフローレン スウェット 紺",
+   "cat": "mid",
+   "color": "紺",
+   "warmth": 3,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "shirt-muji-bd-white",
+   "name": "無印 ボタンダウンシャツ 白",
+   "cat": "base",
+   "color": "白",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "shirt-muji-ls-black",
+   "name": "無印 長袖シャツ 黒",
+   "cat": "base",
+   "color": "黒",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "henley-workman-black",
+   "name": "ワークマン ヘンリーネックロンT 黒",
+   "cat": "base",
+   "color": "黒",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "longtee-myday-black",
+   "name": "MYDAY ナイロンロンT 黒",
+   "cat": "base",
+   "color": "黒",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "longtee-obey-black",
+   "name": "OBEY バックプリントロンT 黒",
+   "cat": "base",
+   "color": "黒",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "shirt-muji-ss-navy",
+   "name": "無印 半袖シャツ 紺",
+   "cat": "base",
+   "color": "紺",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "aloha-makani-white",
+   "name": "Makani アロハシャツ 白",
+   "cat": "base",
+   "color": "白",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "shirt-inherit-ss-lightgreen",
+   "name": "Inherit 半袖シャツ ライトグリーン",
+   "cat": "base",
+   "color": "ライトグリーン",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "shirt-br-ss-navy",
+   "name": "バナナ・リパブリック 半袖シャツ 紺",
+   "cat": "base",
+   "color": "紺",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "tee-americana-black",
+   "name": "Americana グラフィックT 黒",
+   "cat": "base",
+   "color": "黒",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "tee-meeyau-black",
+   "name": "メーヤウ バックプリントT 黒",
+   "cat": "base",
+   "color": "黒",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "tee-myday-black",
+   "name": "MYDAY ナイロンT 黒",
+   "cat": "base",
+   "color": "黒",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "tee-hanes-white",
+   "name": "Hanes Tシャツ 白",
+   "cat": "base",
+   "color": "白",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "tee-uq-pocket-white",
+   "name": "ユニクロ ポケットT 白",
+   "cat": "base",
+   "color": "白",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "tee-okinawa-white",
+   "name": "沖縄 バックプリントT 白",
+   "cat": "base",
+   "color": "白",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false,
+   "minHigh": 20.0
+  },
+  {
+   "id": "slacks-ships-navy",
+   "name": "SHIPS スラックス 紺",
+   "cat": "bottom",
+   "color": "紺",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "pants-muji-nylon-black",
+   "name": "無印 ナイロンパンツ 黒",
+   "cat": "bottom",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "slacks-muji-wide-black",
+   "name": "無印 ワイドシルエットスラックス 黒",
+   "cat": "bottom",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "slacks-gray",
+   "name": "スラックス グレー",
+   "cat": "bottom",
+   "color": "グレー",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "fleece-waiper-black",
+   "name": "WAIPER Gen2 フリース 黒",
+   "cat": "mid",
+   "color": "黒",
+   "warmth": 3,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 10,
+   "first": false
+  },
+  {
+   "id": "innerdown-uq-navy",
+   "name": "ユニクロ インナーダウン 紺",
+   "cat": "mid",
+   "color": "紺",
+   "warmth": 3,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 20,
+   "first": false
+  },
+  {
+   "id": "shell-descente-creas-black",
+   "name": "DESCENTE クレアス 黒",
+   "cat": "outer",
+   "color": "黒",
+   "warmth": 2,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 20,
+   "first": false
+  },
+  {
+   "id": "blouson-unitedtokyo-black",
+   "name": "UNITED TOKYO ジップブルゾン 黒",
+   "cat": "outer",
+   "color": "黒",
+   "warmth": 2,
+   "rain": "meh",
+   "dress": 3,
+   "wash": 10,
+   "first": false
+  },
+  {
+   "id": "jacket-obey-nylon-black",
+   "name": "OBEY ハーフジップナイロンJKT 黒",
+   "cat": "outer",
+   "color": "黒",
+   "warmth": 2,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 10,
+   "first": false
+  },
+  {
+   "id": "parka-mammut-navy",
+   "name": "MAMMUT マウンテンパーカー 紺",
+   "cat": "outer",
+   "color": "紺",
+   "warmth": 2,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 20,
+   "first": false
+  },
+  {
+   "id": "suede-zara-navy",
+   "name": "ZARA スエードジャケット 紺",
+   "cat": "outer",
+   "color": "紺",
+   "warmth": 2,
+   "rain": "ng",
+   "dress": 3,
+   "wash": 50,
+   "first": false
+  },
+  {
+   "id": "uld-uq-navy",
+   "name": "ユニクロ ウルトラライトダウン 紺",
+   "cat": "outer",
+   "color": "紺",
+   "warmth": 3,
+   "rain": "meh",
+   "dress": 1,
+   "wash": 20,
+   "first": false
+  },
+  {
+   "id": "downparka-uq-black",
+   "name": "ユニクロ ダウンパーカー 黒",
+   "cat": "outer",
+   "color": "黒",
+   "warmth": 5,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 30,
+   "first": false
   }
  ],
  "light": {
@@ -441,6 +770,7 @@
   "オリーブ": 2,
   "ブルー": 3,
   "ナチュラル": 4,
+  "ライトグリーン": 4,
   "白": 5
  },
  "pairs": [
@@ -581,7 +911,31 @@
    "b": "インディゴ",
    "score": -1,
    "why": "デニム同士で色が近い"
+  },
+  {
+   "a": "ライトグリーン",
+   "b": "白",
+   "score": 1,
+   "why": "明るく爽やか（2026-12-09 追加）"
+  },
+  {
+   "a": "ライトグリーン",
+   "b": "紺",
+   "score": 1,
+   "why": "紺が締める"
+  },
+  {
+   "a": "ライトグリーン",
+   "b": "ブルー",
+   "score": 1,
+   "why": "デニムに合う"
+  },
+  {
+   "a": "ライトグリーン",
+   "b": "茶",
+   "score": 1,
+   "why": "アースカラーでなじむ"
   }
  ],
- "exportedAt": 1796792972185
+ "exportedAt": 1796808054261
 }

@@ -171,3 +171,14 @@ test('肌着と中の服の色：同じ系統は-2、黒×黒は-1、明るさ�
   assert.ok(sc('tee-uniqlo-black', 'knit-muji-black').some(w => /肌着も中の服も黒/.test(w[0]) && w[1] === -1));
   assert.ok(sc('cutsew-labo-navy', 'knit-uq-milano-gray').some(w => /襟元に紺がのぞく/.test(w[0]) && w[1] === 0.5));
 });
+
+test('服が多くても提案は速く、上位200案に絞り、先に求めた昨日・洗濯待ちと1件ずつ数えた点が同じ', () => {
+  const log = [{ date: '2026-12-08', items: ['knit-muji-black', 'pants-874-charcoal'] },
+    { date: '2026-12-07', items: ['pants-874-charcoal', 'sweat-rw-black'] }, { date: '2026-12-06', items: ['pants-874-charcoal'] }];
+  const ctx = { wx: wx(() => 9), mode: 'work', log, washed: {}, date: D };
+  const t0 = Date.now();
+  const list = app.suggest(W, ctx);
+  assert.ok(Date.now() - t0 < 3000, '提案に時間がかかりすぎ');
+  assert.ok(list.length > 0 && list.length <= 200);
+  for (const r of list.slice(0, 20)) assert.equal(app.scoreOutfit(W, r.o, ctx).score, r.score);
+});
