@@ -659,6 +659,17 @@
    "first": false
   },
   {
+   "id": "pants-tnf-verb-black",
+   "name": "THE NORTH FACE バーブパンツ 黒",
+   "cat": "bottom",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 3,
+   "first": false
+  },
+  {
    "id": "fleece-waiper-black",
    "name": "WAIPER Gen2 フリース 黒",
    "cat": "mid",
@@ -937,5 +948,5 @@
    "why": "アースカラーでなじむ"
   }
  ],
- "exportedAt": 1796808054261
+ "exportedAt": 1796808777313
 }
