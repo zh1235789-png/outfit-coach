@@ -130,7 +130,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
   <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
 </nav>
 <script>
-const APP_VERSION = '2026-12-09.2';
+const APP_VERSION = '2026-12-09.3';
 const KEY = 'outfit.v1';
 const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
 const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
@@ -142,7 +142,7 @@ const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（�
 const LAT = 35.70, LON = 139.76;     // 東京（文京区あたり）
 const CAT_LABEL = { base: '肌着', mid: '中', outer: '外', bottom: 'パンツ', shoes: '靴' };
 const MODES = { work: '仕事', holiday: '休日', date: 'デート・食事' };
-const COLOR_HEX = { '黒': '#1c1c1e', '紺': '#1f2d50', 'インディゴ': '#2f3f73', 'チャコール': '#4b4f55', '茶': '#7a4f2e', 'グレー': '#9ca3af', 'ヘザーグレー': '#c2c2c2', '白': '#ffffff', '生成り': '#efe6d2', 'エクリュ': '#efe6d2', 'ベージュ': '#d6c2a0', 'カーキ': '#7c7a4a', 'オリーブ': '#5b6236' };
+const COLOR_HEX = { '黒': '#1c1c1e', '紺': '#1f2d50', 'インディゴ': '#2f3f73', 'チャコール': '#4b4f55', '茶': '#7a4f2e', 'グレー': '#9ca3af', 'ヘザーグレー': '#c2c2c2', 'ダークグレー': '#3f4348', 'ブルー': '#5b7fb0', 'ナチュラル': '#ece4d2', '白': '#ffffff', '生成り': '#efe6d2', 'エクリュ': '#efe6d2', 'ベージュ': '#d6c2a0', 'カーキ': '#7c7a4a', 'オリーブ': '#5b6236' };
 const colorHex = c => COLOR_HEX[c] || '#cccccc';
 // 色の系統（相性はこの系統で見る）
 const family = c => (c === 'ヘザーグレー' ? 'グレー' : c);

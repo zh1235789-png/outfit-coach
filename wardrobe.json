@@ -188,6 +188,215 @@
    "dress": 2,
    "wash": null,
    "first": true
+  },
+  {
+   "id": "knit-uq-milano-black",
+   "name": "ユニクロ ミラノリブセーター 黒",
+   "cat": "mid",
+   "color": "黒",
+   "warmth": 2,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 4,
+   "first": false
+  },
+  {
+   "id": "knit-uq-milano-white",
+   "name": "ユニクロ ミラノリブセーター 白",
+   "cat": "mid",
+   "color": "白",
+   "warmth": 2,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 4,
+   "first": false
+  },
+  {
+   "id": "knit-uq-milano-gray",
+   "name": "ユニクロ ミラノリブセーター グレー",
+   "cat": "mid",
+   "color": "グレー",
+   "warmth": 2,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 4,
+   "first": false
+  },
+  {
+   "id": "cardigan-uq-milano-gray",
+   "name": "ユニクロ ミラノリブシャツカーディガン",
+   "cat": "mid",
+   "color": "グレー",
+   "warmth": 2,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 4,
+   "first": false
+  },
+  {
+   "id": "hoodie-uq-sweat-gray",
+   "name": "ユニクロ スウェットプルパーカー",
+   "cat": "mid",
+   "color": "グレー",
+   "warmth": 3,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "halfzip-uq-sweat-black",
+   "name": "ユニクロ スウェットハーフジップ",
+   "cat": "mid",
+   "color": "黒",
+   "warmth": 3,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "tee-uq-airismcotton-natural",
+   "name": "ユニクロ エアリズムコットンT ナチュラル",
+   "cat": "base",
+   "color": "ナチュラル",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "tee-uq-airismcotton-gray",
+   "name": "ユニクロ エアリズムコットンT グレー（2枚）",
+   "cat": "base",
+   "color": "グレー",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 2,
+   "first": false
+  },
+  {
+   "id": "tee-uq-airismcotton-white",
+   "name": "ユニクロ エアリズムコットンT 白",
+   "cat": "base",
+   "color": "白",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "tee-uq-airismover-blue",
+   "name": "ユニクロ エアリズムコットンオーバーサイズT ブルー",
+   "cat": "base",
+   "color": "ブルー",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "polo-uq-airism-navy",
+   "name": "ユニクロ エアリズム鹿の子ポロ BD",
+   "cat": "base",
+   "color": "紺",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "pants-uq-kando-navy",
+   "name": "ユニクロ 感動パンツ ライト",
+   "cat": "bottom",
+   "color": "紺",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "pants-uq-smartankle-black",
+   "name": "ユニクロ スマートアンクルパンツ",
+   "cat": "bottom",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "pants-uq-easyankle-darkgray",
+   "name": "ユニクロ ストレッチイージーアンクル ダークグレー",
+   "cat": "bottom",
+   "color": "ダークグレー",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "pants-uq-easyankle-olive",
+   "name": "ユニクロ ストレッチイージーアンクル オリーブ",
+   "cat": "bottom",
+   "color": "オリーブ",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "jeans-uq-jwa-blue",
+   "name": "ユニクロ ストレートジーンズ JWA",
+   "cat": "bottom",
+   "color": "ブルー",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 10,
+   "first": false
+  },
+  {
+   "id": "pants-uq-jerseywide-darkgray",
+   "name": "ユニクロ ブラッシュドジャージーワイド",
+   "cat": "bottom",
+   "color": "ダークグレー",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "pants-uq-sweatwide-black",
+   "name": "ユニクロ スウェットワイドパンツ",
+   "cat": "bottom",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "pants-uq-heattech-navy",
+   "name": "ユニクロ ヒートテックイージーパンツ",
+   "cat": "bottom",
+   "color": "紺",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 3,
+   "first": false
   }
  ],
  "light": {
@@ -197,7 +406,12 @@
   "チャコール": 2,
   "茶": 3,
   "グレー": 4,
-  "ヘザーグレー": 4
+  "ヘザーグレー": 4,
+  "ダークグレー": 2,
+  "オリーブ": 2,
+  "ブルー": 3,
+  "ナチュラル": 4,
+  "白": 5
  },
  "pairs": [
   {
@@ -235,6 +449,108 @@
    "b": "インディゴ",
    "score": -1,
    "why": "上下で色が近くぼやける"
+  },
+  {
+   "a": "黒",
+   "b": "ダークグレー",
+   "score": 1,
+   "why": "同じ系統の濃淡（2026-12-09 追加）"
+  },
+  {
+   "a": "白",
+   "b": "紺",
+   "score": 1,
+   "why": "白と紺は清潔に見える定番"
+  },
+  {
+   "a": "白",
+   "b": "茶",
+   "score": 1,
+   "why": "やわらかいコントラスト"
+  },
+  {
+   "a": "白",
+   "b": "ブルー",
+   "score": 2,
+   "why": "白T×ジーンズの定番"
+  },
+  {
+   "a": "白",
+   "b": "オリーブ",
+   "score": 1,
+   "why": "オリーブが引き立つ"
+  },
+  {
+   "a": "白",
+   "b": "ダークグレー",
+   "score": 1,
+   "why": "すっきり見える"
+  },
+  {
+   "a": "ナチュラル",
+   "b": "茶",
+   "score": 2,
+   "why": "生成りと茶はなじむ"
+  },
+  {
+   "a": "ナチュラル",
+   "b": "紺",
+   "score": 1,
+   "why": "やわらかい紺白"
+  },
+  {
+   "a": "ナチュラル",
+   "b": "オリーブ",
+   "score": 1,
+   "why": "アースカラー同士"
+  },
+  {
+   "a": "ナチュラル",
+   "b": "ブルー",
+   "score": 1,
+   "why": "デニムに合う"
+  },
+  {
+   "a": "オリーブ",
+   "b": "黒",
+   "score": 1,
+   "why": "黒が締める"
+  },
+  {
+   "a": "オリーブ",
+   "b": "グレー",
+   "score": 1,
+   "why": "落ち着いた組み合わせ"
+  },
+  {
+   "a": "オリーブ",
+   "b": "茶",
+   "score": -1,
+   "why": "似た暗さの土色同士で濁る"
+  },
+  {
+   "a": "ブルー",
+   "b": "黒",
+   "score": 1,
+   "why": "ジーンズに黒トップス"
+  },
+  {
+   "a": "ブルー",
+   "b": "グレー",
+   "score": 1,
+   "why": "ジーンズにグレー"
+  },
+  {
+   "a": "ブルー",
+   "b": "紺",
+   "score": -1,
+   "why": "青同士で色が近い"
+  },
+  {
+   "a": "ブルー",
+   "b": "インディゴ",
+   "score": -1,
+   "why": "デニム同士で色が近い"
   }
  ]
 }
