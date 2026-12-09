@@ -139,7 +139,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
   <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
 </nav>
 <script>
-const APP_VERSION = '2026-12-09.9';
+const APP_VERSION = '2026-12-09.10';
 const KEY = 'outfit.v1';
 const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
 const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
@@ -631,7 +631,7 @@ function renderToday(){
   if (!page.length) { h += '<div class="empty">組み合わせがありません</div>'; return h; }
   page.forEach((r, i) => {
     const n = UI.page * per + i;
-    h += '<div class="card oc"><div class="head"><span class="rank">案' + (n + 1) + '</span><span class="pts">暖かさ ' + r.warmth + '・' + r.score + '点</span></div>';
+    h += '<div class="card oc"><div class="head"><span class="rank">案' + (n + 1) + '</span><span class="pts">暖かさ' + r.warmth + '・総合' + r.score + '点</span></div>';
     for (const k of ['base', 'mid', 'outer', 'bottom', 'shoes']) {
       const x = r.o[k]; if (!x) continue;
       h += itemRow(x, r.dirty.includes(x.id) ? '<span class="tagw">洗濯待ち</span>' : '');
