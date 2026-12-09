@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="今日の服">
+<meta name="theme-color" content="#0f766e">
+<title>今日の服</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --text:#1a2530; --sub:#6b7a89;
+  --accent:#0f766e; --accent-soft:#ccfbf1; --border:#e3e8ee;
+  --warn:#b45309; --warn-bg:#fef3c7; --danger:#dc2626; --danger-bg:#fee2e2;
+  --ok:#16a34a; --ok-bg:#dcfce7; --cold:#2563eb; --hot:#ea580c;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1519; --card:#1a2229; --text:#e8edf2; --sub:#8b9aa8;
+    --accent:#2dd4bf; --accent-soft:#123a36; --border:#2a343d;
+    --warn:#fbbf24; --warn-bg:#3a2e10; --danger:#f87171; --danger-bg:#3d1a1a;
+    --ok:#4ade80; --ok-bg:#0f2e1c; --cold:#60a5fa; --hot:#fb923c;
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{-webkit-appearance:none;appearance:none;font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(135deg,#14b8a6,#115e59);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:10}
+header h1{font-size:17px;font-weight:700}
+header .hsub{color:rgba(255,255,255,.88);font-size:12px;margin-top:2px}
+main{padding:14px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.sub{color:var(--sub);font-size:12px;line-height:1.5}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;font-size:15px;font-weight:700;text-align:center}
+.btn-primary{background:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){.btn-primary{color:#062a26}}
+.btn-secondary{background:var(--accent-soft);color:var(--accent)}
+.btn-ghost{background:transparent;color:var(--sub);border:1px solid var(--border)}
+.btn-danger{background:var(--danger-bg);color:var(--danger)}
+.btn + .btn{margin-top:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row > *{min-width:0}
+textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;font-family:inherit;resize:vertical;min-height:90px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px;border:1px solid var(--border)}
+.seg button{flex:1;padding:8px 0;border-radius:8px;color:var(--sub);font-size:13px;font-weight:600}
+.seg button.sel{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg + .seg,.seg + .tgl,.tgl + .seg{margin-top:8px}
+.tgl{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-size:13.5px;font-weight:600;color:var(--sub)}
+.tgl .sw{width:40px;height:24px;border-radius:999px;background:var(--border);position:relative;flex-shrink:0;transition:background .15s}
+.tgl .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.tgl.on{color:var(--text)}
+.tgl.on .sw{background:var(--accent)}
+.tgl.on .sw::after{left:19px}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-bottom:12px}
+.notice.ok{background:var(--ok-bg);color:var(--ok)}
+/* 天気 */
+.wx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wx div{background:var(--bg);border-radius:10px;padding:9px 6px;text-align:center}
+.wx b{display:block;font-size:22px;line-height:1.2}
+.wx span{font-size:11px;color:var(--sub)}
+.wx .c b{color:var(--cold)}
+.wxl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--sub);border:1px solid var(--border)}
+.pill.rain{background:#dbeafe;color:#1d4ed8;border-color:#bfdbfe}
+@media (prefers-color-scheme: dark){.pill.rain{background:#172554;color:#93c5fd;border-color:#1e3a8a}}
+.pill.need{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+/* コーデ */
+.oc .head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.oc .rank{font-size:14px;font-weight:700}
+.oc .pts{font-size:12px;color:var(--sub)}
+.it{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.it:last-of-type{border-bottom:none}
+.it .ly{width:36px;flex-shrink:0;font-size:11px;color:var(--sub);font-weight:700}
+.it .dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;border:1px solid rgba(128,128,128,.35)}
+.it .nm{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+.it .cl{font-size:11.5px;color:var(--sub);font-weight:400}
+.it .tagw{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--warn-bg);color:var(--warn);flex-shrink:0}
+.why{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 12px}
+.why span{font-size:11.5px;padding:3px 8px;border-radius:7px;background:var(--bg);color:var(--sub);border:1px solid var(--border)}
+.why span.p{color:var(--ok);background:var(--ok-bg);border-color:transparent}
+.why span.m{color:var(--danger);background:var(--danger-bg);border-color:transparent}
+.worn{border:2px solid var(--accent)}
+/* 一覧 */
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:6px}
+.lrow .nm{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+.lrow .meta{font-size:11.5px;color:var(--sub);font-weight:400;margin-top:2px}
+.lrow.dirty{border-color:var(--warn)}
+.sbtn{flex-shrink:0;font-size:12.5px;font-weight:700;color:var(--accent);padding:6px 10px;border:1px solid var(--accent);border-radius:9px}
+.x{flex-shrink:0;color:var(--sub);font-size:16px;padding:2px 6px}
+.grp-h{font-size:12.5px;font-weight:700;color:var(--sub);margin:14px 4px 6px;display:flex;justify-content:space-between}
+.ck{width:24px;height:24px;border-radius:7px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.ck.on{background:var(--accent);border-color:var(--accent)}
+/* シート */
+#sheet{position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+#sheet.on{display:block}
+.sh-head{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px;z-index:2}
+.sh-head .ttl{flex:1;font-weight:700;font-size:15px;text-align:center}
+.sh-head button{padding:8px 10px;font-size:15px;font-weight:700;color:var(--accent)}
+.sh-body{padding:14px;max-width:560px;margin:0 auto;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+/* タブバー */
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.tab-btn{flex:1;padding:8px 0 7px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600;position:relative}
+.tab-btn .ic{font-size:21px;line-height:1}
+.tab-btn.sel{color:var(--accent)}
+.badge{position:absolute;top:4px;left:calc(50% + 8px);background:var(--warn);color:#fff;font-size:10px;border-radius:999px;padding:1px 5px;font-weight:700}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:24px 8px}
+.ver{text-align:center;color:var(--sub);font-size:11px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(15,40,38,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hTitle">👕 今日の服</h1>
+  <div class="hsub" id="hSub"></div>
+</header>
+<main id="main"></main>
+<div id="sheet"></div>
+<div id="toast"></div>
+<nav class="tabbar">
+  <button data-tab="today" class="tab-btn"><span class="ic">👕</span>コーデ</button>
+  <button data-tab="log" class="tab-btn"><span class="ic">🗓</span>記録</button>
+  <button data-tab="wash" class="tab-btn"><span class="ic">🧺</span>洗濯<span class="badge" id="washBadge" style="display:none"></span></button>
+  <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
+</nav>
+<script>
+const APP_VERSION = '2026-12-09.1';
+const KEY = 'outfit.v1';
+const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
+const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
+
+// ================= コーデのルール（デイリーホームの build からも同じ関数を使う） =================
+// 決め方の正本: Obsidian 08_Decisions/2026-12-09-服のコーデはアプリがルールで決めClaudeは朝の更新でひと言添える.md
+// 服・色の点数の正本: Obsidian 03.3_Misc/一軍の服.md「コーデ用の点数」節 → ~/bin/outfit_export.py → wardrobe.json
+
+const LAT = 35.70, LON = 139.76;     // 東京（文京区あたり）
+const CAT_LABEL = { base: '肌着', mid: '中', outer: '外', bottom: 'パンツ', shoes: '靴' };
+const MODES = { work: '仕事', holiday: '休日', date: 'デート・食事' };
+const COLOR_HEX = { '黒': '#1c1c1e', '紺': '#1f2d50', 'インディゴ': '#2f3f73', 'チャコール': '#4b4f55', '茶': '#7a4f2e', 'グレー': '#9ca3af', 'ヘザーグレー': '#c2c2c2', '白': '#ffffff', '生成り': '#efe6d2', 'エクリュ': '#efe6d2', 'ベージュ': '#d6c2a0', 'カーキ': '#7c7a4a', 'オリーブ': '#5b6236' };
+const colorHex = c => COLOR_HEX[c] || '#cccccc';
+// 色の系統（相性はこの系統で見る）
+const family = c => (c === 'ヘザーグレー' ? 'グレー' : c);
+
+function pad2(n){ return String(n).padStart(2, '0'); }
+function ymd(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function addDays(s, n){ const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+function dow(s){ return new Date(s + 'T12:00:00').getDay(); }
+function isWeekend(s){ const w = dow(s); return w === 0 || w === 6; }
+function defaultMode(s){ return isWeekend(s) ? 'holiday' : 'work'; }
+
+// 外にいる時間（家を出る・帰る）。平日8時→18時、休日は10時→18時、飲み会の日は23時帰り
+function outHours(dateStr, drink){
+  return { dep: isWeekend(dateStr) ? 10 : 8, ret: drink ? 23 : 18 };
+}
+
+// 体感の気温から、服の暖かさの合計の目安
+function needFor(t){
+  if (t >= 22) return 1;
+  if (t >= 17) return 3;
+  if (t >= 12) return 4;
+  if (t >= 7) return 6;
+  return 8;
+}
+
+// 上着を脱いだとき（室内）の肌着＋中の暖かさの目安
+function innerNeedFor(need){
+  if (need >= 6) return 4;
+  if (need >= 4) return 3;
+  return 1;
+}
+
+// Open-Meteo の hourly から、その日の外にいる時間の天気をまとめる
+function summarizeWeather(hourly, dateStr, hours){
+  if (!hourly || !Array.isArray(hourly.time)) return null;
+  const at = h => hourly.time.indexOf(dateStr + 'T' + pad2(h) + ':00');
+  const iDep = at(hours.dep), iRet = at(hours.ret);
+  if (iDep < 0 || iRet < 0) return null;
+  const T = hourly.temperature_2m || [], P = hourly.precipitation_probability || [], V = hourly.wind_speed_10m || [];
+  const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+  const temps = [], probs = [], winds = [];
+  for (let i = iDep; i <= iRet; i++) {
+    if (num(T[i]) != null) temps.push(T[i]);
+    if (num(P[i]) != null) probs.push(P[i]);
+    if (num(V[i]) != null) winds.push(V[i]);
+  }
+  const dep = num(T[iDep]), ret = num(T[iRet]);
+  if (dep == null || ret == null) return null;
+  const low = Math.min(dep, ret);
+  const high = temps.length ? Math.max(...temps) : Math.max(dep, ret);
+  const rainMax = probs.length ? Math.max(...probs) : 0;
+  const windMax = winds.length ? Math.max(...winds) : 0;
+  const windy = windMax >= 5;
+  const need = needFor(low) + (windy ? 1 : 0);
+  return { date: dateStr, depH: hours.dep, retH: hours.ret, dep, ret, low, high,
+    swing: Math.round((high - low) * 10) / 10, rainMax, rain: rainMax >= 50, windMax, windy, need };
+}
+
+// 着た記録から、その服を最後に洗ってから何回着たか
+// 洗った日と同じ日の記録は、洗ったあとに記録したものだけ数える（朝洗って、その日に着た場合）
+function wearsSinceWash(id, log, washed, washedAt){
+  const w = (washed && washed[id]) || '', at = (washedAt && washedAt[id]) || 0;
+  let n = 0;
+  for (const e of (log || [])) {
+    if (!e || !Array.isArray(e.items) || !e.items.includes(id)) continue;
+    if (e.date > w || (e.date === w && at && (e.updated || 0) > at)) n++;
+  }
+  return n;
+}
+function isDirty(item, log, washed, washedAt){
+  return !!item.wash && wearsSinceWash(item.id, log, washed, washedAt) >= item.wash;
+}
+
+function pairScore(W, a, b){
+  const fa = family(a), fb = family(b);
+  for (const p of (W.pairs || [])) {
+    const pa = family(p.a), pb = family(p.b);
+    if ((pa === fa && pb === fb) || (pa === fb && pb === fa)) return p;
+  }
+  return null;
+}
+
+// 1つのコーデの点数と理由
+function scoreOutfit(W, o, ctx){
+  const { wx, mode, log, washed, date } = ctx;
+  const why = [];   // [文, 点]
+  let s = 0;
+  const add = (pts, text) => { s += pts; why.push([text, pts]); };
+  const pieces = [o.base, o.mid, o.outer, o.bottom, o.shoes].filter(Boolean);
+  const warmth = pieces.reduce((t, x) => t + (x.warmth || 0), 0);
+
+  // 暖かさ
+  if (wx) {
+    const d = warmth - wx.need;
+    if (d < 0) add(-3 * -d, '寒い（暖かさ' + warmth + '／目安' + wx.need + '）');
+    else if (d <= 2) add(2, '暖かさちょうど（' + warmth + '）');
+    else if (d === 3) add(0, '少し暖かめ（' + warmth + '）');
+    else add(-2 * (d - 3), '暑すぎ（暖かさ' + warmth + '／目安' + wx.need + '）');
+    // 室内で上着を脱いでも寒くないか（肌着＋中だけの暖かさ）
+    const inner = (o.base ? o.base.warmth : 0) + (o.mid ? o.mid.warmth : 0);
+    const innerNeed = innerNeedFor(wx.need);
+    if (inner < innerNeed) add(-2 * (innerNeed - inner), '上着を脱ぐと寒い（中の暖かさ' + inner + '／目安' + innerNeed + '）');
+    // 朝と日中の差が大きい日は、脱いで持てる上着
+    if (wx.swing >= 5) {
+      if (o.outer && o.outer.warmth <= 4) add(1, '寒暖差' + Math.round(wx.swing) + '℃→脱いで持てる上着');
+    }
+    if (wx.rain) for (const x of pieces) if (x.rain === 'meh') add(-3, x.name + 'は雨だと避けたい');
+  }
+
+  // 色
+  const topOuter = o.outer || o.mid || o.base;
+  const topUnder = o.mid || o.base;
+  const L = c => (W.light && W.light[c]) || 2;
+  const visible = [o.outer, topUnder, o.bottom, o.shoes].filter(Boolean);
+  if (Math.abs(L(topOuter.color) - L(o.bottom.color)) >= 2) add(2, '上下の明るさにメリハリ');
+  if (visible.every(x => L(x.color) <= 2)) add(-1, '全身が暗い色だけ');
+  const tops = [...new Set([o.outer, topUnder].filter(Boolean).map(x => family(x.color)))];
+  for (const c of tops) {
+    const p = pairScore(W, c, o.bottom.color);
+    if (p && p.score) add(p.score, c + '×' + family(o.bottom.color));
+  }
+  if (o.outer && family(o.outer.color) === family(o.shoes.color)) add(1, '上着と靴の色をそろえる');
+  const nColors = new Set(visible.map(x => family(x.color))).size;
+  if (nColors >= 4) add(-2, '色が' + nColors + '色');
+
+  // 用途
+  const dress = visible.reduce((t, x) => t + x.dress, 0) / visible.length;
+  if (mode === 'date') { if (dress >= 2.5) add(1, 'きれいめ'); else add(-2, 'デートには少しラフ'); }
+  else if (mode === 'work' && dress >= 2) add(0.5, 'きれいめ寄り');
+
+  // 一軍を少し優先
+  const firsts = pieces.filter(x => x.first).length;
+  if (firsts) s += 0.3 * firsts;
+
+  // 最近着た・洗濯待ち
+  const y1 = (log || []).find(e => e && e.date === addDays(date, -1));
+  const y2 = (log || []).find(e => e && e.date === addDays(date, -2));
+  for (const x of pieces) {
+    if (x.cat === 'shoes' || x.cat === 'outer') continue;
+    if (y1 && y1.items.includes(x.id)) add(x.cat === 'bottom' ? -0.5 : -1, x.name + 'は昨日も');
+    else if (y2 && y2.items.includes(x.id) && x.cat !== 'bottom') add(-0.5, x.name + 'はおととい');
+  }
+  const dirty = pieces.filter(x => isDirty(x, log, washed, ctx.washedAt));
+  for (const x of dirty) add(-3, x.name + 'は洗濯待ち');
+
+  return { score: Math.round(s * 10) / 10, warmth, why, dirty: dirty.map(x => x.id) };
+}
+
+// 全部の組み合わせを数えて、点数の高い順に返す（上半身が同じで靴だけ違う案は1つにまとめる）
+function suggest(W, ctx){
+  const items = (W && W.items) || [];
+  const by = c => items.filter(x => x.cat === c);
+  const rainOut = x => ctx.wx && ctx.wx.rain && x.rain === 'ng';
+  const ok = x => !rainOut(x);
+  const bases = by('base').filter(ok), mids = [null].concat(by('mid').filter(ok)), outers = [null].concat(by('outer').filter(ok));
+  const bottoms = by('bottom').filter(ok), shoes = by('shoes').filter(ok);
+  const all = [];
+  for (const base of bases) for (const mid of mids) for (const outer of outers) for (const bottom of bottoms) for (const sh of shoes) {
+    const o = { base, mid, outer, bottom, shoes: sh };
+    const r = scoreOutfit(W, o, ctx);
+    all.push(Object.assign({ o, ids: [base, mid, outer, bottom, sh].filter(Boolean).map(x => x.id) }, r));
+  }
+  all.sort((a, b) => b.score - a.score || a.ids.join().localeCompare(b.ids.join()));
+  const seen = new Set(), out = [];
+  for (const r of all) {
+    const k = [r.o.base.id, r.o.mid && r.o.mid.id, r.o.outer && r.o.outer.id, r.o.bottom.id].join('|');
+    if (seen.has(k)) continue;
+    seen.add(k); out.push(r);
+  }
+  return diversify(out);
+}
+
+// 点差が3点以内なら、直前の2案と違うパンツ・中の案を先に出す
+function diversify(list){
+  const pool = list.slice(), res = [];
+  while (pool.length) {
+    const best = pool[0];
+    const recent = res.slice(-2);
+    const fresh = r => recent.every(p => p.o.bottom.id !== r.o.bottom.id && (p.o.mid && p.o.mid.id) !== (r.o.mid && r.o.mid.id));
+    let i = pool.findIndex(r => r.score >= best.score - 3 && fresh(r));
+    if (i < 0) i = 0;
+    res.push(pool.splice(i, 1)[0]);
+  }
+  return res;
+}
+
+// 雨で外した服（画面に出す用）
+function rainExcluded(W, wx){
+  if (!wx || !wx.rain) return [];
+  return ((W && W.items) || []).filter(x => x.rain === 'ng');
+}
+
+// 体裁の整ったテキスト（デイリーホームでも使う）
+function outfitLines(r){
+  return ['base', 'mid', 'outer', 'bottom', 'shoes'].map(k => r.o[k]).filter(Boolean)
+    .map(x => CAT_LABEL[x.cat] + '：' + x.name);
+}
+
+// ================= 保存 =================
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+let S = null, saveOk = true;
+function freshState(){ return { app: 'outfit-coach', v: 1, log: [], washed: {}, days: {}, deleted: {} }; }
+function validState(o){
+  return !!o && typeof o === 'object' && Array.isArray(o.log) && o.washed && typeof o.washed === 'object' && !Array.isArray(o.washed);
+}
+function load(){
+  const raw = lsGet(KEY);
+  if (raw == null) { S = freshState(); return; }
+  try {
+    const o = JSON.parse(raw);
+    if (!validState(o)) throw new Error('形式が違う');
+    S = o;
+    if (!S.days || typeof S.days !== 'object') S.days = {};
+    if (!S.deleted || typeof S.deleted !== 'object') S.deleted = {};
+    S.log = S.log.filter(e => e && typeof e.date === 'string' && Array.isArray(e.items));
+  } catch (e) {
+    lsSet(KEY + '.broken-' + Date.now(), raw);
+    S = freshState();
+    S.brokenNotice = true;
+    save();
+  }
+}
+function save(){
+  saveOk = lsSet(KEY, JSON.stringify(S));
+  syncSoon();
+  return saveOk;
+}
+
+// 着た記録を1日ぶん入れる（同じ日は置き換え）
+function setWorn(date, ids, mode){
+  const now = Date.now();
+  S.log = S.log.filter(e => e.date !== date);
+  S.log.push({ date, items: ids.slice(), mode: mode || null, updated: now });
+  S.log.sort((a, b) => a.date < b.date ? -1 : 1);
+  delete S.deleted['log:' + date];
+}
+function unsetWorn(date){
+  S.log = S.log.filter(e => e.date !== date);
+  S.deleted['log:' + date] = Date.now();
+}
+function markWashed(id, date){
+  S.washed[id] = date;
+  S.washedAt = S.washedAt || {};
+  S.washedAt[id] = Date.now();
+}
+
+// 相手（Gist）のデータと1件ずつ比べて新しい方を採る。相手が空・壊れていれば何もしない
+function mergeRemote(R){
+  if (!R || R.app !== 'outfit-coach' || !validState(R)) return false;
+  const deleted = {};
+  for (const src of [S.deleted || {}, R.deleted || {}]) for (const k of Object.keys(src)) if (typeof src[k] === 'number') deleted[k] = Math.max(deleted[k] || 0, src[k]);
+  const byDate = new Map();
+  for (const e of [...S.log, ...R.log]) {
+    if (!e || typeof e.date !== 'string' || !Array.isArray(e.items)) continue;
+    const p = byDate.get(e.date);
+    if (!p || (e.updated || 0) > (p.updated || 0)) byDate.set(e.date, e);
+  }
+  S.log = [...byDate.values()].filter(e => !(deleted['log:' + e.date] >= (e.updated || 0))).sort((a, b) => a.date < b.date ? -1 : 1);
+  // 洗った日は、あとで押した方
+  const wa = Object.assign({}, R.washedAt || {}), mine = S.washedAt || {};
+  const washed = Object.assign({}, R.washed);
+  for (const id of Object.keys(S.washed)) if (!(id in washed) || (mine[id] || 0) >= (wa[id] || 0)) { washed[id] = S.washed[id]; wa[id] = Math.max(mine[id] || 0, wa[id] || 0); }
+  S.washed = washed; S.washedAt = wa;
+  // 日ごとの用途・飲み会
+  const days = Object.assign({}, R.days || {});
+  for (const d of Object.keys(S.days || {})) if (!days[d] || (S.days[d].updated || 0) >= (days[d].updated || 0)) days[d] = S.days[d];
+  S.days = days;
+  const cut = Date.now() - 90 * 86400000;
+  for (const k of Object.keys(deleted)) if (deleted[k] < cut) delete deleted[k];
+  S.deleted = deleted;
+  lsSet(KEY, JSON.stringify(S));
+  return true;
+}
+
+// ================= 同期（GitHubの非公開Gist。ほかの自作アプリと同じトークンを使い回せる） =================
+const SYNC_KEY = 'outfit.sync';
+const GIST_FILE = 'outfit-coach.json', GIST_DESC = 'outfit-coach sync (auto)';
+let SY = (() => { try { return JSON.parse(lsGet(SYNC_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+function saveSY(){ lsSet(SYNC_KEY, JSON.stringify(SY)); }
+let syncing = false, syncAgain = false, syncTimer = null;
+function syncDoc(){ return { app: 'outfit-coach', v: 1, log: S.log, washed: S.washed, washedAt: S.washedAt || {}, days: S.days, deleted: S.deleted }; }
+async function gh(path, opts){
+  const res = await fetch('https://api.github.com' + path, Object.assign({ cache: 'no-store' }, opts || {}, {
+    headers: { 'Authorization': 'Bearer ' + SY.token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+  }));
+  if (!res.ok) throw new Error(
+    res.status === 401 ? 'トークンが無効か期限切れです'
+    : (res.status === 403 || res.status === 404) ? 'トークンにgist権限がありません（' + res.status + '）'
+    : 'GitHubエラー ' + res.status);
+  return res.status === 204 ? null : res.json();
+}
+async function syncNow(){
+  if (!SY.token) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; SY.state = 'syncing'; paintSyncStatus();
+  let changed = false;
+  try {
+    if (!SY.gistId) {
+      const list = await gh('/gists?per_page=100');
+      const g = list.find(x => x.files && x.files[GIST_FILE]);
+      SY.gistId = g ? g.id : (await gh('/gists', { method: 'POST', body: JSON.stringify({
+        description: GIST_DESC, public: false, files: { [GIST_FILE]: { content: JSON.stringify(syncDoc()) } } }) })).id;
+    }
+    const g = await gh('/gists/' + SY.gistId);
+    const f = g.files && g.files[GIST_FILE];
+    let remoteText = f ? f.content : '';
+    if (f && f.truncated) remoteText = await (await fetch(f.raw_url, { cache: 'no-store' })).text();
+    let remote = null; try { remote = JSON.parse(remoteText); } catch (e) {}
+    const before = JSON.stringify(syncDoc());
+    mergeRemote(remote);
+    const mineText = JSON.stringify(syncDoc());
+    changed = mineText !== before;
+    if (mineText !== remoteText) await gh('/gists/' + SY.gistId, { method: 'PATCH',
+      body: JSON.stringify({ files: { [GIST_FILE]: { content: mineText } } }) });
+    SY.last = Date.now(); SY.state = 'ok'; SY.err = '';
+  } catch (e) {
+    SY.state = 'err';
+    SY.err = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'オフライン（次にネットにつながったとき同期します）' : e.message;
+  }
+  saveSY(); syncing = false;
+  if (changed && !SHEET) render();
+  else if (UI.tab === 'settings' && !SHEET) render();
+  else paintSyncStatus();
+  if (syncAgain) { syncAgain = false; syncNow(); }
+}
+function syncSoon(){ if (!SY.token) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 2000); }
+function syncText(){
+  if (!SY.token) return '';
+  if (SY.state === 'syncing') return '☁️ 同期中…';
+  if (SY.state === 'err') return '⚠️ 同期エラー：' + SY.err;
+  if (SY.last) { const d = new Date(SY.last); return '☁️ 同期済み ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  return '☁️ 同期待ち';
+}
+function paintSyncStatus(){
+  const el = document.getElementById('syncStatus');
+  if (el && el.nodeType) { el.textContent = syncText(); el.style.color = SY.state === 'err' ? 'var(--danger)' : ''; }
+}
+
+// ================= 服データと天気の取得 =================
+let W = (() => { try { return JSON.parse(lsGet(W_KEY) || 'null'); } catch (e) { return null; } })();
+let WX = (() => { try { return JSON.parse(lsGet(WX_KEY) || 'null'); } catch (e) { return null; } })();   // { at, hourly }
+let wxErr = '', wErr = '';
+async function fetchWardrobe(){
+  try {
+    const r = await fetch('wardrobe.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (!d || !Array.isArray(d.items)) throw new Error('形式が違う');
+    W = d; lsSet(W_KEY, JSON.stringify(d)); wErr = '';
+  } catch (e) { wErr = '服のデータを読めませんでした（' + e.message + '）'; }
+}
+async function fetchWeather(){
+  try {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON
+      + '&hourly=temperature_2m,precipitation_probability,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=3';
+    const r = await fetch(u, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (!d.hourly || !Array.isArray(d.hourly.time)) throw new Error('形式が違う');
+    WX = { at: Date.now(), hourly: d.hourly }; lsSet(WX_KEY, JSON.stringify(WX)); wxErr = '';
+  } catch (e) { wxErr = '天気を取れませんでした（' + e.message + '）'; }
+}
+
+// ================= 画面 =================
+const UI = { tab: 'today', day: 0, page: 0 };
+let SHEET = null;       // { mode: 'pick', date, sel:Set }
+let SUGS = [];
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(msg){
+  const t = document.getElementById('toast');
+  if (!t || !t.classList) return;
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800);
+}
+function todayStr(){ return ymd(new Date()); }
+function targetDate(){ return addDays(todayStr(), UI.day); }
+function dayPref(date){ const d = (S.days && S.days[date]) || {}; return { mode: d.mode || defaultMode(date), drink: !!d.drink }; }
+function setDayPref(date, patch){ S.days[date] = Object.assign({}, S.days[date] || {}, patch, { updated: Date.now() }); save(); }
+function itemById(id){ return ((W && W.items) || []).find(x => x.id === id); }
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+function dateLabel(s){ const d = new Date(s + 'T12:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; }
+function dirtyItems(){ return ((W && W.items) || []).filter(x => isDirty(x, S.log, S.washed, S.washedAt)); }
+
+function itemRow(x, extra){
+  return '<div class="it"><span class="ly">' + CAT_LABEL[x.cat] + '</span><span class="dot" style="background:' + colorHex(x.color) + '"></span>'
+    + '<span class="nm">' + esc(x.name) + ' <span class="cl">' + esc(x.color) + '</span></span>' + (extra || '') + '</div>';
+}
+
+function renderToday(){
+  const date = targetDate(), pref = dayPref(date);
+  let h = '';
+  if (S.brokenNotice) h += '<div class="notice">保存データが読めなかったので空の状態で始めました（元のデータは端末内に退避済み）。<button class="btn-ghost" style="margin-top:6px;padding:4px 10px;border-radius:8px" data-act="dismiss-broken">閉じる</button></div>';
+  if (!saveOk) h += '<div class="notice">この端末に保存できません（プライベートブラウズなど）。記録は閉じると消えます。</div>';
+  h += '<div class="seg" style="margin-bottom:10px"><button data-act="day" data-v="0" class="' + (UI.day === 0 ? 'sel' : '') + '">今日 ' + dateLabel(todayStr()) + '</button><button data-act="day" data-v="1" class="' + (UI.day === 1 ? 'sel' : '') + '">明日 ' + dateLabel(addDays(todayStr(), 1)) + '</button></div>';
+
+  const hours = outHours(date, pref.drink);
+  const wx = WX ? summarizeWeather(WX.hourly, date, hours) : null;
+  h += '<div class="card"><h2>🌤 外にいる時間の天気</h2>';
+  if (wx) {
+    h += '<div class="wx"><div class="' + (wx.dep <= wx.ret ? 'c' : '') + '"><span>' + wx.depH + '時に出る</span><b>' + Math.round(wx.dep) + '℃</b></div>'
+      + '<div class="' + (wx.ret < wx.dep ? 'c' : '') + '"><span>' + wx.retH + '時に帰る</span><b>' + Math.round(wx.ret) + '℃</b></div></div>'
+      + '<div class="wxl"><span class="pill need">暖かさの目安 ' + wx.need + '</span><span class="pill">日中の最高 ' + Math.round(wx.high) + '℃</span>'
+      + '<span class="pill' + (wx.rain ? ' rain' : '') + '">☔ ' + wx.rainMax + '%</span><span class="pill">💨 ' + Math.round(wx.windMax) + 'm/s' + (wx.windy ? '（+1）' : '') + '</span></div>';
+    const ex = rainExcluded(W, wx);
+    if (ex.length) h += '<div class="sub" style="margin-top:8px">☔ 雨なので外した服：' + ex.map(x => esc(x.name)).join('、') + '</div>';
+  } else h += '<div class="sub">' + esc(wxErr || '天気を読み込み中…') + '</div>';
+  if (WX && WX.at) { const d = new Date(WX.at); h += '<div class="sub" style="margin-top:6px">予報 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' 取得（Open-Meteo）' + (wxErr ? '・' + esc(wxErr) : '') + '</div>'; }
+  h += '</div>';
+
+  h += '<div class="card"><div class="seg">' + Object.keys(MODES).map(k => '<button data-act="mode" data-v="' + k + '" class="' + (pref.mode === k ? 'sel' : '') + '">' + MODES[k] + '</button>').join('') + '</div>'
+    + '<button class="tgl' + (pref.drink ? ' on' : '') + '" data-act="drink" style="margin-top:8px">🍻 飲み会（23時帰り）<span class="sw"></span></button></div>';
+
+  const worn = S.log.find(e => e.date === date);
+  if (worn) {
+    h += '<div class="card worn"><h2>✅ ' + (UI.day === 0 ? '今日' : '明日') + 'の服（記録済み）</h2>';
+    for (const id of worn.items) { const x = itemById(id); h += x ? itemRow(x) : '<div class="it"><span class="nm">' + esc(id) + '（今は服の一覧にない）</span></div>'; }
+    h += '<div class="row" style="margin-top:10px"><button class="btn btn-secondary" data-act="pick" style="padding:10px">✏️ 服を変える</button><button class="btn btn-ghost" data-act="unwear" style="padding:10px;margin-top:0">取り消す</button></div></div>';
+  }
+
+  if (!W) { h += '<div class="card"><div class="sub">' + esc(wErr || '服のデータを読み込み中…') + '</div></div>'; return h; }
+  SUGS = suggest(W, { wx, mode: pref.mode, log: S.log.filter(e => e.date !== date), washed: S.washed, washedAt: S.washedAt, date });
+  const per = 3, page = SUGS.slice(UI.page * per, UI.page * per + per);
+  if (!page.length) { h += '<div class="empty">組み合わせがありません</div>'; return h; }
+  page.forEach((r, i) => {
+    const n = UI.page * per + i;
+    h += '<div class="card oc"><div class="head"><span class="rank">案' + (n + 1) + '</span><span class="pts">暖かさ ' + r.warmth + '・' + r.score + '点</span></div>';
+    for (const k of ['base', 'mid', 'outer', 'bottom', 'shoes']) {
+      const x = r.o[k]; if (!x) continue;
+      h += itemRow(x, r.dirty.includes(x.id) ? '<span class="tagw">洗濯待ち</span>' : '');
+    }
+    h += '<div class="why">' + r.why.filter(w => w[1] !== 0 || /少し暖かめ/.test(w[0])).map(w => '<span class="' + (w[1] > 0 ? 'p' : w[1] < 0 ? 'm' : '') + '">' + esc(w[0]) + (w[1] ? ' ' + (w[1] > 0 ? '+' : '') + w[1] : '') + '</span>').join('') + '</div>'
+      + '<button class="btn btn-primary" data-act="wear" data-i="' + n + '">👕 これを着る</button></div>';
+  });
+  h += '<div class="row"><button class="btn btn-secondary" data-act="more">🔄 別の案</button>' + (UI.page ? '<button class="btn btn-ghost" data-act="first" style="margin-top:0">最初の案</button>' : '') + '</div>';
+  h += '<button class="btn btn-ghost" style="margin-top:10px" data-act="pick">自分で選んで記録する</button>';
+  return h;
+}
+
+function renderLog(){
+  const list = S.log.slice().sort((a, b) => a.date < b.date ? 1 : -1);
+  if (!list.length) return '<div class="empty">まだ記録がありません。<br>コーデの「これを着る」で残ります。</div>';
+  let h = '';
+  for (const e of list.slice(0, 60)) {
+    const names = e.items.map(id => { const x = itemById(id); return x ? x.name : id; });
+    h += '<div class="lrow"><div class="nm">' + dateLabel(e.date) + (e.mode && MODES[e.mode] ? ' <span class="cl" style="font-size:11.5px;color:var(--sub);font-weight:400">' + MODES[e.mode] + '</span>' : '')
+      + '<div class="meta">' + names.map(esc).join('・') + '</div></div><button class="x" data-act="del-log" data-date="' + e.date + '">✕</button></div>';
+  }
+  return h;
+}
+
+function renderWash(){
+  if (!W) return '<div class="empty">' + esc(wErr || '服のデータを読み込み中…') + '</div>';
+  const items = W.items.filter(x => x.wash);
+  const dirty = items.filter(x => isDirty(x, S.log, S.washed, S.washedAt));
+  let h = '';
+  if (dirty.length) {
+    h += '<div class="grp-h"><span>🧺 洗う目安を超えた服</span><span>' + dirty.length + '</span></div>';
+    for (const x of dirty) h += '<div class="lrow dirty"><span class="dot" style="width:14px;height:14px;border-radius:50%;flex-shrink:0;background:' + colorHex(x.color) + '"></span><div class="nm">' + esc(x.name) + '<div class="meta">' + wearsSinceWash(x.id, S.log, S.washed, S.washedAt) + '回着た／目安' + x.wash + '回</div></div><button class="sbtn" data-act="washed" data-id="' + x.id + '">洗った</button></div>';
+    h += '<button class="btn btn-secondary" style="margin-top:8px" data-act="washed-all">全部洗った</button>';
+  } else h += '<div class="notice ok">洗う目安を超えた服はありません</div>';
+  h += '<div class="grp-h"><span>そのほか</span></div>';
+  for (const x of items.filter(x => !dirty.includes(x))) {
+    const n = wearsSinceWash(x.id, S.log, S.washed, S.washedAt);
+    h += '<div class="lrow"><span class="dot" style="width:14px;height:14px;border-radius:50%;flex-shrink:0;background:' + colorHex(x.color) + '"></span><div class="nm">' + esc(x.name) + '<div class="meta">' + n + '回着た／目安' + x.wash + '回' + (S.washed[x.id] ? '・前に洗った日 ' + dateLabel(S.washed[x.id]) : '') + '</div></div>' + (n ? '<button class="sbtn" data-act="washed" data-id="' + x.id + '">洗った</button>' : '') + '</div>';
+  }
+  return h;
+}
+
+function renderSettings(){
+  let h = '';
+  if (SY.token) h += '<div class="card"><h2>☁️ 同期（GitHubの非公開Gist）</h2><div class="sub" id="syncStatus" style="margin-bottom:10px;' + (SY.state === 'err' ? 'color:var(--danger)' : '') + '">' + esc(syncText()) + '</div>'
+    + '<button class="btn btn-secondary" data-act="sync-now">今すぐ同期</button><button class="btn btn-ghost" data-act="sync-off">この端末の同期を解除</button>'
+    + '<div class="sub" style="margin-top:10px">着た記録・洗った日を非公開Gistに保存し、iPhone・iPad・Mac とデイリーホームで同じ記録を使います。</div></div>';
+  else h += '<div class="card"><h2>☁️ 同期（GitHubの非公開Gist）</h2><div class="sub" style="margin-bottom:10px">着た記録・洗った日を自分の非公開Gistに保存し、ほかの端末とデイリーホームの提案に使います。筋トレAIコーチや食材とレシピで使っているトークン（ghp_…）をそのまま貼れます。</div>'
+    + '<div style="margin-bottom:10px"><input id="syncToken" type="password" autocomplete="off" placeholder="ghp_…" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px"></div>'
+    + '<button class="btn btn-primary" data-act="sync-on">接続</button><div class="sub" style="margin-top:10px">トークンはこの端末の中にだけ保存され、GitHub以外には送られません。</div></div>';
+  const n = W ? W.items.length : 0;
+  h += '<div class="card"><h2>👕 服の一覧（' + n + '点）</h2><div class="sub">服・色の点数は Obsidian の「一軍の服」ノートの「コーデ用の点数」節が元です。服を足したいときは Claude に伝えてください（ノートに足してアプリへ書き出します）。</div>'
+    + (W ? '<div style="margin-top:8px">' + W.items.map(x => itemRow(x, '<span class="cl">暖' + (x.warmth || '–') + (x.first ? '・一軍' : '') + '</span>')).join('') + '</div>' : '') + '</div>';
+  h += '<div class="card"><h2>💾 バックアップ</h2><button class="btn btn-secondary" data-act="copy-json">記録をJSONでコピー</button>'
+    + '<textarea id="importText" placeholder="ここにJSONを貼り付け" style="margin-top:10px"></textarea><button class="btn btn-ghost" style="margin-top:8px" data-act="import-text">貼り付けたJSONで置き換える</button></div>';
+  h += '<div class="ver">今日の服 v' + APP_VERSION + '</div>';
+  return h;
+}
+
+function renderSheet(){
+  const el = document.getElementById('sheet');
+  if (!SHEET) { el.className = ''; el.innerHTML = ''; return; }
+  let h = '<div class="sh-head"><button data-act="close-sheet">キャンセル</button><div class="ttl">' + dateLabel(SHEET.date) + 'に着た服</div><button data-act="save-pick">保存</button></div><div class="sh-body">';
+  for (const c of ['base', 'mid', 'outer', 'bottom', 'shoes']) {
+    h += '<div class="grp-h"><span>' + CAT_LABEL[c] + '</span></div>';
+    for (const x of ((W && W.items) || []).filter(x => x.cat === c)) {
+      const on = SHEET.sel.has(x.id);
+      h += '<button class="lrow" style="width:100%;text-align:left" data-act="toggle-pick" data-id="' + x.id + '"><span class="ck' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</span><span class="dot" style="width:14px;height:14px;border-radius:50%;flex-shrink:0;background:' + colorHex(x.color) + '"></span><span class="nm">' + esc(x.name) + '</span></button>';
+    }
+  }
+  h += '<button class="btn btn-primary" style="margin-top:12px" data-act="save-pick">保存</button></div>';
+  el.innerHTML = h; el.className = 'on';
+}
+
+const TITLES = { today: '👕 今日の服', log: '🗓 着た記録', wash: '🧺 洗濯', settings: '⚙️ 設定' };
+function render(){
+  document.getElementById('hTitle').textContent = TITLES[UI.tab];
+  const d = new Date();
+  document.getElementById('hSub').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）' + (SY.token ? '　' + syncText() : '');
+  const m = document.getElementById('main');
+  m.innerHTML = UI.tab === 'today' ? renderToday() : UI.tab === 'log' ? renderLog() : UI.tab === 'wash' ? renderWash() : renderSettings();
+  for (const b of document.querySelectorAll('.tab-btn')) b.classList.toggle('sel', b.dataset.tab === UI.tab);
+  const nd = dirtyItems().length, bd = document.getElementById('washBadge');
+  if (bd && bd.style) { bd.style.display = nd ? '' : 'none'; bd.textContent = nd; }
+  renderSheet();
+}
+
+// 自分で選ぶ画面：種類ごとに1つだけ（選び直すと入れ替わる。選んである物を押すと外す）
+function togglePick(sel, id){
+  if (sel.has(id)) { sel.delete(id); return; }
+  const it = itemById(id);
+  if (it) for (const o of [...sel]) { const x = itemById(o); if (x && x.cat === it.cat) sel.delete(o); }
+  sel.add(id);
+}
+
+function importJson(text){
+  let o; try { o = JSON.parse(text); } catch (e) { return 'JSONとして読めません'; }
+  if (!validState(o)) return '今日の服の記録ではありません';
+  S = Object.assign(freshState(), o); save(); return '';
+}
+
+function onClick(e){
+  const tb = e.target.closest('.tab-btn');
+  if (tb) { UI.tab = tb.dataset.tab; SHEET = null; render(); window.scrollTo(0, 0); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const date = targetDate();
+  switch (b.dataset.act) {
+    case 'day': UI.day = +b.dataset.v; UI.page = 0; render(); break;
+    case 'mode': setDayPref(date, { mode: b.dataset.v }); UI.page = 0; render(); break;
+    case 'drink': setDayPref(date, { drink: !dayPref(date).drink }); UI.page = 0; render(); break;
+    case 'more': UI.page = (UI.page + 1) * 3 >= Math.min(SUGS.length, 15) ? 0 : UI.page + 1; render(); window.scrollTo(0, 0); break;
+    case 'first': UI.page = 0; render(); break;
+    case 'wear': { const r = SUGS[+b.dataset.i]; if (!r) break; setWorn(date, r.ids, dayPref(date).mode); save(); toast('記録しました'); render(); window.scrollTo(0, 0); break; }
+    case 'unwear': unsetWorn(date); save(); render(); break;
+    case 'pick': { const w = S.log.find(x => x.date === date); SHEET = { mode: 'pick', date, sel: new Set(w ? w.items : []) }; renderSheet(); break; }
+    case 'toggle-pick': { const id = b.dataset.id; togglePick(SHEET.sel, id); renderSheet(); break; }
+    case 'save-pick': {
+      if (!SHEET.sel.size) { toast('服を選んでください'); break; }
+      const order = ['base', 'mid', 'outer', 'bottom', 'shoes'];
+      const ids = [...SHEET.sel].sort((a, c) => order.indexOf((itemById(a) || {}).cat) - order.indexOf((itemById(c) || {}).cat));
+      setWorn(SHEET.date, ids, dayPref(SHEET.date).mode); save(); SHEET = null; toast('記録しました'); render(); break;
+    }
+    case 'close-sheet': SHEET = null; renderSheet(); break;
+    case 'del-log': if (confirm(dateLabel(b.dataset.date) + 'の記録を消しますか？')) { unsetWorn(b.dataset.date); save(); render(); } break;
+    case 'washed': markWashed(b.dataset.id, todayStr()); save(); toast('洗った日を記録しました'); render(); break;
+    case 'washed-all': for (const x of dirtyItems()) markWashed(x.id, todayStr()); save(); toast('全部洗ったことにしました'); render(); break;
+    case 'dismiss-broken': delete S.brokenNotice; save(); render(); break;
+    case 'sync-on': { const t = (document.getElementById('syncToken').value || '').trim(); if (!t) { toast('トークンを貼ってください'); break; } SY = { token: t }; saveSY(); render(); syncNow(); break; }
+    case 'sync-now': syncNow(); break;
+    case 'sync-off': if (confirm('この端末の同期を解除しますか？（記録は端末に残ります）')) { SY = {}; saveSY(); render(); } break;
+    case 'copy-json': { const t = JSON.stringify(S); if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('コピーしました'), () => toast('コピーできませんでした')); break; }
+    case 'import-text': { const t = document.getElementById('importText').value; if (!t.trim()) break; if (!confirm('今の記録を置き換えます。よいですか？')) break; const err = importJson(t); toast(err || '取り込みました'); render(); break; }
+  }
+}
+
+// ================= 起動 =================
+load();
+document.addEventListener('click', onClick);
+render();
+Promise.all([fetchWardrobe(), fetchWeather()]).then(() => { if (!SHEET) render(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  syncNow();
+  // 30分以上前の予報なら取り直す
+  if (!WX || Date.now() - WX.at > 30 * 60000) fetchWeather().then(() => { if (!SHEET) render(); });
+});
+window.addEventListener('online', () => syncNow());
+syncNow();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

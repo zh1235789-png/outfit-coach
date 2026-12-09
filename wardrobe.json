@@ -1,0 +1,240 @@
+{
+ "app": "outfit-coach",
+ "v": 1,
+ "items": [
+  {
+   "id": "knit-muji-black",
+   "name": "無印 黒ドライバーズニット",
+   "cat": "mid",
+   "color": "黒",
+   "warmth": 3,
+   "rain": "ok",
+   "dress": 3,
+   "wash": 4,
+   "first": true
+  },
+  {
+   "id": "cutsew-labo-navy",
+   "name": "MUJI Labo 紺カットソー",
+   "cat": "base",
+   "color": "紺",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 1,
+   "first": true
+  },
+  {
+   "id": "sweat-rw-black",
+   "name": "Champion リバースウィーブ 黒",
+   "cat": "mid",
+   "color": "黒",
+   "warmth": 3,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 3,
+   "first": true
+  },
+  {
+   "id": "waffle-champion-navy",
+   "name": "Champion ワッフル長袖T 紺",
+   "cat": "base",
+   "color": "紺",
+   "warmth": 2,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": true
+  },
+  {
+   "id": "henley-hanes-gray",
+   "name": "Hanes サーマルヘンリー",
+   "cat": "base",
+   "color": "ヘザーグレー",
+   "warmth": 2,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 1,
+   "first": true
+  },
+  {
+   "id": "tee-uniqlo-black",
+   "name": "ユニクロ ソフトタッチT 黒",
+   "cat": "base",
+   "color": "黒",
+   "warmth": 1,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 1,
+   "first": false
+  },
+  {
+   "id": "sweat-uniqloc-gray",
+   "name": "ユニクロC オーバーサイズスウェット",
+   "cat": "mid",
+   "color": "グレー",
+   "warmth": 3,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 3,
+   "first": false
+  },
+  {
+   "id": "coverall-remi-black",
+   "name": "REMI RELIEF モールスキン カバーオール",
+   "cat": "outer",
+   "color": "黒",
+   "warmth": 2,
+   "rain": "ng",
+   "dress": 2,
+   "wash": 3,
+   "first": true
+  },
+  {
+   "id": "atom-arcteryx-black",
+   "name": "ARC'TERYX アトムジャケット",
+   "cat": "outer",
+   "color": "黒",
+   "warmth": 4,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 30,
+   "first": true
+  },
+  {
+   "id": "happy-wildthings-black",
+   "name": "WILD THINGS ハッピージャケット",
+   "cat": "outer",
+   "color": "黒",
+   "warmth": 5,
+   "rain": "ok",
+   "dress": 1,
+   "wash": 30,
+   "first": true
+  },
+  {
+   "id": "pants-874-charcoal",
+   "name": "Dickies 874",
+   "cat": "bottom",
+   "color": "チャコール",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 3,
+   "first": true
+  },
+  {
+   "id": "denim-lee191z",
+   "name": "Lee 191-Z",
+   "cat": "bottom",
+   "color": "インディゴ",
+   "warmth": 0,
+   "rain": "ng",
+   "dress": 2,
+   "wash": 15,
+   "first": true
+  },
+  {
+   "id": "pants-uniqlo-brown",
+   "name": "ユニクロ ワークパンツ 茶",
+   "cat": "bottom",
+   "color": "茶",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 3,
+   "first": true
+  },
+  {
+   "id": "pants-uniqlo-navy",
+   "name": "ユニクロ ワークパンツ 紺",
+   "cat": "bottom",
+   "color": "紺",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 2,
+   "wash": 3,
+   "first": true
+  },
+  {
+   "id": "loafer-adidas-black",
+   "name": "adidas ハンドボール スペツィアル ローファー",
+   "cat": "shoes",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "meh",
+   "dress": 3,
+   "wash": null,
+   "first": true
+  },
+  {
+   "id": "slipon-vans-black",
+   "name": "VANS スリッポン",
+   "cat": "shoes",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "ng",
+   "dress": 1,
+   "wash": null,
+   "first": true
+  },
+  {
+   "id": "nb996-gtx-gray",
+   "name": "New Balance 996 GORE-TEX",
+   "cat": "shoes",
+   "color": "グレー",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 2,
+   "wash": null,
+   "first": true
+  }
+ ],
+ "light": {
+  "黒": 1,
+  "紺": 1,
+  "インディゴ": 2,
+  "チャコール": 2,
+  "茶": 3,
+  "グレー": 4,
+  "ヘザーグレー": 4
+ },
+ "pairs": [
+  {
+   "a": "紺",
+   "b": "茶",
+   "score": 2,
+   "why": "定番。いちばん映える"
+  },
+  {
+   "a": "黒",
+   "b": "チャコール",
+   "score": 1,
+   "why": "同じ系統の濃淡で落ち着く"
+  },
+  {
+   "a": "黒",
+   "b": "茶",
+   "score": 1,
+   "why": "茶が差し色になる"
+  },
+  {
+   "a": "グレー",
+   "b": "紺",
+   "score": 1,
+   "why": "すっきり見える"
+  },
+  {
+   "a": "黒",
+   "b": "紺",
+   "score": 0,
+   "why": "普通（全身がこれだけだと明るさの減点がかかる）"
+  },
+  {
+   "a": "紺",
+   "b": "インディゴ",
+   "score": -1,
+   "why": "上下で色が近くぼやける"
+  }
+ ]
+}
