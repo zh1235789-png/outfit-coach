@@ -130,7 +130,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
   <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
 </nav>
 <script>
-const APP_VERSION = '2026-12-09.1';
+const APP_VERSION = '2026-12-09.2';
 const KEY = 'outfit.v1';
 const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
 const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
@@ -356,15 +356,21 @@ function load(){
     const o = JSON.parse(raw);
     if (!validState(o)) throw new Error('形式が違う');
     S = o;
-    if (!S.days || typeof S.days !== 'object') S.days = {};
-    if (!S.deleted || typeof S.deleted !== 'object') S.deleted = {};
-    S.log = S.log.filter(e => e && typeof e.date === 'string' && Array.isArray(e.items));
+    normalize();
   } catch (e) {
     lsSet(KEY + '.broken-' + Date.now(), raw);
     S = freshState();
     S.brokenNotice = true;
     save();
   }
+}
+// 読み込み・取り込み・同期のあとに形をそろえる（欠けた・壊れた項目を空にする）
+function normalize(){
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+  if (!obj(S.days)) S.days = {};
+  if (!obj(S.deleted)) S.deleted = {};
+  if (!obj(S.washedAt)) S.washedAt = {};
+  S.log = S.log.filter(e => e && typeof e.date === 'string' && Array.isArray(e.items));
 }
 function save(){
   saveOk = lsSet(KEY, JSON.stringify(S));
@@ -403,17 +409,18 @@ function mergeRemote(R){
   }
   S.log = [...byDate.values()].filter(e => !(deleted['log:' + e.date] >= (e.updated || 0))).sort((a, b) => a.date < b.date ? -1 : 1);
   // 洗った日は、あとで押した方
-  const wa = Object.assign({}, R.washedAt || {}), mine = S.washedAt || {};
+  const wa = Object.assign({}, (R.washedAt && typeof R.washedAt === 'object') ? R.washedAt : {}), mine = S.washedAt || {};
   const washed = Object.assign({}, R.washed);
   for (const id of Object.keys(S.washed)) if (!(id in washed) || (mine[id] || 0) >= (wa[id] || 0)) { washed[id] = S.washed[id]; wa[id] = Math.max(mine[id] || 0, wa[id] || 0); }
   S.washed = washed; S.washedAt = wa;
   // 日ごとの用途・飲み会
-  const days = Object.assign({}, R.days || {});
+  const days = Object.assign({}, (R.days && typeof R.days === 'object' && !Array.isArray(R.days)) ? R.days : {});
   for (const d of Object.keys(S.days || {})) if (!days[d] || (S.days[d].updated || 0) >= (days[d].updated || 0)) days[d] = S.days[d];
   S.days = days;
   const cut = Date.now() - 90 * 86400000;
   for (const k of Object.keys(deleted)) if (deleted[k] < cut) delete deleted[k];
   S.deleted = deleted;
+  normalize();
   lsSet(KEY, JSON.stringify(S));
   return true;
 }
@@ -668,7 +675,8 @@ function togglePick(sel, id){
 function importJson(text){
   let o; try { o = JSON.parse(text); } catch (e) { return 'JSONとして読めません'; }
   if (!validState(o)) return '今日の服の記録ではありません';
-  S = Object.assign(freshState(), o); save(); return '';
+  S = Object.assign(freshState(), o);
+  normalize(); save(); return '';
 }
 
 function onClick(e){

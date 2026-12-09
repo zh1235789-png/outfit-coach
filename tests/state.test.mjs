@@ -72,3 +72,12 @@ test('自分で選ぶ画面は種類ごとに1つだけ', () => {
   app.togglePick(sel, 'p2');
   assert.deepEqual([...sel], ['t1']);
 });
+
+test('days・deleted が壊れたJSONを取り込んでも用途の切り替えができる（Codex指摘）', () => {
+  const app = assertLoads({ today: T });
+  assert.equal(app.importJson(JSON.stringify({ log: [], washed: {}, days: null, deleted: 3, washedAt: [] })), '');
+  assert.doesNotThrow(() => app.setDayPref('2026-12-09', { mode: 'date' }));
+  assert.equal(app.$('S.days["2026-12-09"].mode'), 'date');
+  assert.equal(app.mergeRemote({ app: 'outfit-coach', log: [], washed: {}, days: [], washedAt: 'x' }), true);
+  assert.doesNotThrow(() => app.setDayPref('2026-12-10', { drink: true }));
+});
