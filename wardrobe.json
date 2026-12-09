@@ -363,7 +363,7 @@
    "rain": "ok",
    "dress": 2,
    "wash": 10,
-   "first": false
+   "first": true
   },
   {
    "id": "pants-uq-jerseywide-darkgray",
@@ -580,5 +580,6 @@
    "score": -1,
    "why": "デニム同士で色が近い"
   }
- ]
+ ],
+ "exportedAt": 1796784159961
 }
