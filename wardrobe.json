@@ -539,7 +539,7 @@
    "rain": "ok",
    "dress": 2,
    "wash": 1,
-   "first": false,
+   "first": true,
    "minHigh": 20.0
   },
   {
@@ -670,6 +670,52 @@
    "first": false
   },
   {
+   "id": "sneaker-colehaan-white",
+   "name": "COLE HAAN レザースニーカー 白",
+   "cat": "shoes",
+   "color": "白",
+   "warmth": 0,
+   "rain": "meh",
+   "dress": 3,
+   "wash": null,
+   "first": false
+  },
+  {
+   "id": "shoes-hoka-anapaka-black",
+   "name": "HOKA ANAPAKA 2 GORE-TEX",
+   "cat": "shoes",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 1,
+   "wash": null,
+   "first": false
+  },
+  {
+   "id": "sandal-teva-black",
+   "name": "Teva サンダル 黒",
+   "cat": "shoes",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 1,
+   "wash": null,
+   "first": false,
+   "minHigh": 22.0
+  },
+  {
+   "id": "sandal-salomon-black",
+   "name": "SALOMON サンダル 黒",
+   "cat": "shoes",
+   "color": "黒",
+   "warmth": 0,
+   "rain": "ok",
+   "dress": 1,
+   "wash": null,
+   "first": false,
+   "minHigh": 22.0
+  },
+  {
    "id": "fleece-waiper-black",
    "name": "WAIPER Gen2 フリース 黒",
    "cat": "mid",
@@ -700,7 +746,7 @@
    "rain": "ok",
    "dress": 2,
    "wash": 20,
-   "first": false
+   "first": true
   },
   {
    "id": "blouson-unitedtokyo-black",
@@ -711,7 +757,7 @@
    "rain": "meh",
    "dress": 3,
    "wash": 10,
-   "first": false
+   "first": true
   },
   {
    "id": "jacket-obey-nylon-black",
@@ -948,5 +994,5 @@
    "why": "アースカラーでなじむ"
   }
  ],
- "exportedAt": 1796808777313
+ "exportedAt": 1796814240864
 }

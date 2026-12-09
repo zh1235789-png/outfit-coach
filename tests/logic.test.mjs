@@ -113,7 +113,9 @@ test('寒い日は上着を脱いでも寒くない（肌着＋中が目安以�
 
 test('雨の日は革のローファーより防水の靴が上に来る（仕事の日）', () => {
   const r = top({ wx: wx(() => 10, { rain: 90 }) });
-  assert.equal(r.o.shoes.id, 'nb996-gtx-gray');
+  // 防水の靴（NB 996 GTX・HOKA ANAPAKA GTX）のどれか。ローファーは雨だと減点
+  assert.equal(r.o.shoes.rain, 'ok');
+  assert.notEqual(r.o.shoes.id, 'loafer-adidas-black');
 });
 
 test('最初の3案は点差が3点以内ならパンツを変える', () => {
