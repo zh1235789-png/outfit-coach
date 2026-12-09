@@ -99,6 +99,15 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
 .lrow .nm{flex:1;min-width:0;font-size:14.5px;font-weight:600}
 .lrow .meta{font-size:11.5px;color:var(--sub);font-weight:400;margin-top:2px}
 .lrow.dirty{border-color:var(--warn)}
+.care{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:6px}
+.care summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
+.care summary::-webkit-details-marker{display:none}
+.care summary .nm{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+.care summary .nm .meta{font-size:11.5px;color:var(--sub);font-weight:400;margin-top:2px}
+.care summary::after{content:'▾';color:var(--sub);font-size:12px}
+.care[open] summary::after{content:'▴'}
+.care .body{padding:0 12px 12px 36px;font-size:13.5px;line-height:1.6}
+.care .body .note{font-size:12px;color:var(--sub);margin-top:6px}
 .sbtn{flex-shrink:0;font-size:12.5px;font-weight:700;color:var(--accent);padding:6px 10px;border:1px solid var(--accent);border-radius:9px}
 .x{flex-shrink:0;color:var(--sub);font-size:16px;padding:2px 6px}
 .grp-h{font-size:12.5px;font-weight:700;color:var(--sub);margin:14px 4px 6px;display:flex;justify-content:space-between}
@@ -139,7 +148,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
   <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
 </nav>
 <script>
-const APP_VERSION = '2026-12-09.11';
+const APP_VERSION = '2026-12-10.1';
 const KEY = 'outfit.v1';
 const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
 const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
@@ -693,7 +702,20 @@ function renderWash(){
     const n = wearsSinceWash(x.id, S.log, S.washed, S.washedAt);
     h += '<div class="lrow"><span class="dot" style="width:14px;height:14px;border-radius:50%;flex-shrink:0;background:' + colorHex(x.color) + '"></span><div class="nm">' + esc(x.name) + '<div class="meta">' + n + '回着た／目安' + x.wash + '回' + (S.washed[x.id] ? '・前に洗った日 ' + dateLabel(S.washed[x.id]) : '') + '</div></div>' + (n ? '<button class="sbtn" data-act="washed" data-id="' + x.id + '">洗った</button>' : '') + '</div>';
   }
+  const cares = careItems(W.items);
+  if (cares.length) {
+    h += '<div class="grp-h"><span>🧼 洗い方（一軍）</span><span>' + cares.length + '</span></div>';
+    for (const x of cares) h += '<details class="care"><summary><span class="dot" style="width:14px;height:14px;border-radius:50%;flex-shrink:0;background:' + colorHex(x.color) + '"></span><div class="nm">' + esc(x.name) + '<div class="meta">' + esc(x.care.freq) + '</div></div></summary>'
+      + '<div class="body">' + esc(x.care.how) + (x.care.note ? '<div class="note">⚠️ ' + esc(x.care.note) + '</div>' : '') + '</div></details>';
+  }
   return h;
+}
+
+// 洗い方を出す服：一軍で、ノートの「洗い方と頻度」に行がある服。種類の順（肌着→中→外→パンツ→靴）
+function careItems(items){
+  const order = ['base', 'mid', 'outer', 'bottom', 'shoes'];
+  return (items || []).filter(x => x.first && x.care && x.care.how)
+    .sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat) || String(a.name).localeCompare(String(b.name), 'ja'));
 }
 
 // 服タブ：種類ごとに切り替え。一軍→色の明るい順→名前の順

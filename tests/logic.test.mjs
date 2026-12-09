@@ -184,3 +184,15 @@ test('服が多くても提案は速く、上位200案に絞り、先に求め�
   assert.ok(list.length > 0 && list.length <= 200);
   for (const r of list.slice(0, 20)) assert.equal(app.scoreOutfit(W, r.o, ctx).score, r.score);
 });
+
+test('洗濯タブの洗い方：一軍で洗い方のある服だけ、肌着や靴も含めて種類の順に出る', () => {
+  const list = app.careItems(W.items);
+  assert.ok(list.length > 0);
+  assert.ok(list.every(x => x.first && x.care && x.care.how));
+  assert.ok(list.some(x => x.cat === 'base') && list.some(x => x.cat === 'shoes'));
+  const order = ['base', 'mid', 'outer', 'bottom', 'shoes'];
+  for (let i = 1; i < list.length; i++) assert.ok(order.indexOf(list[i - 1].cat) <= order.indexOf(list[i].cat));
+  assert.equal(app.careItems([{ id: 'a', first: false, care: { how: 'x' } }, { id: 'b', first: true }]).length, 0);
+  // 公開されるのでノートの強調記号やidの印は残さない
+  for (const x of list) for (const v of Object.values(x.care)) assert.ok(!/<!--|\*\*/.test(v), x.id);
+});
