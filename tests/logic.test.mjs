@@ -154,3 +154,12 @@ test('服タブ：種類ごとに分け、一軍を先に並べる', () => {
   assert.equal(firstFlags.indexOf(false) === -1 || firstFlags.slice(firstFlags.indexOf(false)).every(f => !f), true);
   assert.match(app.closetMeta(W.items.find(x => x.id === 'tee-uq-dryex-black')), /仕事向き/);
 });
+
+test('気温の条件：ドライEXのTは最高20℃未満の日は出ない、暑い日は出る', () => {
+  const dry = x => /dryex/.test(x.o.base.id);
+  const cold = app.suggest(W, { wx: wx(() => 10), mode: 'work', log: [], washed: {}, date: D });
+  assert.ok(cold.length && !cold.some(dry));
+  const hot = app.suggest(W, { wx: wx(() => 27), mode: 'work', log: [], washed: {}, date: D });
+  assert.ok(hot.some(dry));
+  assert.equal(app.fitsTemp({ minHigh: 20 }, null), true);
+});

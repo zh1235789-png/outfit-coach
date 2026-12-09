@@ -139,7 +139,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--borde
   <button data-tab="settings" class="tab-btn"><span class="ic">⚙️</span>設定</button>
 </nav>
 <script>
-const APP_VERSION = '2026-12-09.7';
+const APP_VERSION = '2026-12-09.8';
 const KEY = 'outfit.v1';
 const WX_KEY = 'outfit.wx';         // 天気の最後の取得結果（圏外のとき用）
 const W_KEY = 'outfit.wardrobe';    // 服データの最後の取得結果（圏外のとき用）
@@ -310,7 +310,7 @@ function suggest(W, ctx){
   const items = (W && W.items) || [];
   const by = c => items.filter(x => x.cat === c);
   const rainOut = x => ctx.wx && ctx.wx.rain && x.rain === 'ng';
-  const ok = x => !rainOut(x);
+  const ok = x => !rainOut(x) && fitsTemp(x, ctx.wx);
   const bases = by('base').filter(ok), mids = [null].concat(by('mid').filter(ok)), outers = [null].concat(by('outer').filter(ok));
   const bottoms = by('bottom').filter(ok), shoes = by('shoes').filter(ok);
   const all = [];
@@ -355,6 +355,14 @@ function applyFirsts(W, firsts){
     x.first = (o && typeof o.at === 'number' && o.at > at) ? !!o.v : x.first0;
   }
   return W;
+}
+
+// 気温の条件（例: ドライEXのTは最高20℃以上の日だけ）。天気が無ければ外さない
+function fitsTemp(x, wx){
+  if (!wx || typeof wx.high !== 'number') return true;
+  if (typeof x.minHigh === 'number' && wx.high < x.minHigh) return false;
+  if (typeof x.maxHigh === 'number' && wx.high > x.maxHigh) return false;
+  return true;
 }
 
 function rainExcluded(W, wx){
@@ -674,6 +682,8 @@ function closetMeta(x){
   if (x.warmth) t.push('暖かさ' + x.warmth);
   t.push('きれいめ' + '●'.repeat(x.dress) + '○'.repeat(Math.max(0, 3 - x.dress)));
   if (x.rain === 'ng') t.push('☔×'); else if (x.rain === 'meh') t.push('☔△');
+  if (typeof x.minHigh === 'number') t.push(x.minHigh + '℃以上の日');
+  if (typeof x.maxHigh === 'number') t.push(x.maxHigh + '℃以下の日');
   if (Array.isArray(x.for)) t.push(x.for.map(m => MODES[m] || m).join('・') + '向き');
   return t.join('　');
 }

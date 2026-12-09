@@ -410,7 +410,8 @@
    "first": false,
    "for": [
     "work"
-   ]
+   ],
+   "minHigh": 20.0
   },
   {
    "id": "tee-uq-dryex-white",
@@ -424,7 +425,8 @@
    "first": false,
    "for": [
     "work"
-   ]
+   ],
+   "minHigh": 20.0
   }
  ],
  "light": {
@@ -581,5 +583,5 @@
    "why": "デニム同士で色が近い"
   }
  ],
- "exportedAt": 1796784159961
+ "exportedAt": 1796792972185
 }
